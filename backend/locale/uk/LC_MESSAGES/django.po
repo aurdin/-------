@@ -627,3 +627,15 @@ msgstr "Копіювати вибрані товари"
 
 msgid "Created %(count)s product copies."
 msgstr "Створено копій товарів: %(count)s."
+
+msgid "Model — group relationship"
+msgstr "Зв'язок моделі з групою"
+
+msgid "Model — group relationships"
+msgstr "Зв'язки моделей і груп"
+
+msgid "Execution — group relationship"
+msgstr "Зв'язок виконання з групою"
+
+msgid "Execution — group relationships"
+msgstr "Зв'язки виконань і груп"

@@ -42,6 +42,9 @@ class CharacteristicGroupAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "date_updated",
     )
 
+    def get_model_perms(self, request):
+        return {}
+
 
 @admin.register(Unit)
 class UnitAdmin(DirectoryExportAdminMixin, TranslationAdmin):
@@ -75,7 +78,6 @@ class CharacteristicAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     list_display = (
         "chr_code",
         "chr_name",
-        "chr_group",
         "chr_unit",
         "chr_value_type",
         "chr_status",
@@ -83,7 +85,6 @@ class CharacteristicAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     )
 
     list_filter = (
-        "chr_group",
         "chr_value_type",
         "chr_status",
     )

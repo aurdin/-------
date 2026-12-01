@@ -27,7 +27,7 @@ class CharacteristicForm(UniqueTranslatedNameForm):
 
     class Meta:
         model = Characteristic
-        fields = "__all__"
+        exclude = ("chr_group",)
 
     def clean(self):
         cleaned_data = super().clean()

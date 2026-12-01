@@ -154,6 +154,12 @@ msgstr "Связь модели с типом"
 msgid "Model — type relationships"
 msgstr "Связи моделей и типов"
 
+msgid "Model — group relationship"
+msgstr "Связь модели с группой"
+
+msgid "Model — group relationships"
+msgstr "Связи моделей и групп"
+
 msgid "Type — execution relationship"
 msgstr "Связь типа с исполнением"
 
@@ -625,3 +631,9 @@ msgstr "Копировать выбранные товары"
 
 msgid "Created %(count)s product copies."
 msgstr "Создано копий товаров: %(count)s."
+
+msgid "Execution — group relationship"
+msgstr "Связь исполнения с группой"
+
+msgid "Execution — group relationships"
+msgstr "Связи исполнений и групп"

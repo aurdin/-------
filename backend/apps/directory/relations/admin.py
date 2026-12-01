@@ -7,13 +7,13 @@ from .models import (
     SeriesType,
     SeriesProductColor,
     SeriesFrameColor,
-    TypeModelType,
+    TypeModelGroup,
     TypeExecution,
     TypeCharacteristic,
 )
 
 
-@admin.register(GroupType)
+@admin.register(GroupType) # Связь групп и типов
 class GroupTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("group", "type", "status")
     list_filter = ("group", "type", "status")
@@ -24,7 +24,7 @@ class GroupTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     ordering = ("group", "type")
 
 
-@admin.register(SeriesType)
+@admin.register(SeriesType) # Связь серии и типа
 class SeriesTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("series", "type", "status")
     list_filter = ("series", "type", "status")
@@ -35,7 +35,7 @@ class SeriesTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     ordering = ("series", "type")
 
 
-@admin.register(SeriesProductColor)
+@admin.register(SeriesProductColor) # Связь серии и цвета продукта
 class SeriesProductColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("series", "color", "status")
     list_filter = ("series", "color", "status")
@@ -49,7 +49,7 @@ class SeriesProductColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     )
 
 
-@admin.register(SeriesFrameColor)
+@admin.register(SeriesFrameColor) # Связь серии и цвета рамки
 class SeriesFrameColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("series", "color", "status")
     list_filter = ("series", "color", "status")
@@ -63,21 +63,21 @@ class SeriesFrameColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     )
 
 
-@admin.register(TypeModelType)
-class TypeModelTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
-    list_display = ("type_model", "type", "status")
-    list_filter = ("type_model", "type", "status")
+@admin.register(TypeModelGroup) # Связь моделей и групп
+class TypeModelGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    list_display = ("type_model", "group", "status")
+    list_filter = ("type_model", "group", "status")
     search_fields = (
         "type_model__mdl_name",
-        "type__typ_name",
+        "group__grp_name",
     )
     ordering = (
         "type_model__mdl_name",
-        "type__typ_name",
+        "group__grp_name",
     )
 
 
-@admin.register(TypeExecution)
+@admin.register(TypeExecution) # Связь типов и исполнений
 class TypeExecutionAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("type", "execution", "status")
     list_filter = ("type", "execution", "status")
@@ -90,7 +90,7 @@ class TypeExecutionAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         "execution__exc_name",
     )
 
-@admin.register(TypeCharacteristic)
+@admin.register(TypeCharacteristic) # Связь типов и характеристик
 class TypeCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = (
         "tch_type",

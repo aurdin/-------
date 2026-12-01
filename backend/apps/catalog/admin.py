@@ -32,7 +32,7 @@ class ProductCharacteristicInline(admin.TabularInline):
     form = ProductCharacteristicAdminForm
     extra = 0
     classes = ("product-characteristics",)
-    fields = ("characteristic", "value", "unit", "status")
+    fields = ("characteristic", "value", "status")
 
     def get_formset(self, request, obj=None, **kwargs):
         formset = super().get_formset(request, obj, **kwargs)

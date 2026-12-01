@@ -55,6 +55,12 @@ class SeriesType(models.Model):
         related_name="series_types",
         verbose_name=_("Type"),
     )
+    """brand = models.ForeignKey(
+        "common.Brand",
+        on_delete=models.PROTECT,
+        related_name="series_brands",
+        verbose_name=_("Brand"),
+    )"""
 
     class Meta:
         db_table = "relations_series_type"
@@ -140,72 +146,72 @@ class SeriesFrameColor(models.Model):
         return f"{self.series} — {self.color}"
 
 
-# 5. Связь типов и моделей
-class TypeModelType(models.Model):
+# 5. Связь моделей и групп
+class TypeModelGroup(models.Model):
     status = models.BooleanField(_("Status"), default=True)
 
     type_model = models.ForeignKey(
         "common.TypeModel",
         verbose_name=_("Type model"),
         on_delete=models.PROTECT,
-        related_name="type_links",
+        related_name="model_groups",
     )
 
-    type = models.ForeignKey(
-        "common.Type",
+    group = models.ForeignKey(
+        "common.Group",
         on_delete=models.PROTECT,
-        related_name="model_links",
-        verbose_name=_("Type"),
+        related_name="model_groups",
+        verbose_name=_("Group"),
     )
 
     class Meta:
-        db_table = "relations_type_model_type"
+        db_table = "relations_type_model_group"
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
-                fields=("type_model", "type"),
-                name="unique_type_model_type",
+                fields=("type_model", "group"),
+                name="unique_type_model_group",
             ),
         ]
-        verbose_name = _("Model — type relationship")
-        verbose_name_plural = _("Model — type relationships")
-        db_table_comment = "Связь типов и моделей продукции"
+        verbose_name = _("Model — group relationship")
+        verbose_name_plural = _("Model — group relationships")
+        db_table_comment = "Связь моделей и групп продукции"
 
     def __str__(self):
-        return f"{self.type_model} — {self.type}"
+        return f"{self.type_model} — {self.group}"
 
 
-# 6. Связь типов и исполнений
-class TypeExecution(models.Model):
+# 6. Связь исполнений и групп
+class ExecutionGroup(models.Model):
     status = models.BooleanField(_("Status"), default=True)
-
-    type = models.ForeignKey(
-        "common.Type",
-        verbose_name=_("Type"),
-        on_delete=models.PROTECT,
-        related_name="execution_links",
-    )
 
     execution = models.ForeignKey(
         "common.Execution",
-        on_delete=models.PROTECT,
-        related_name="type_links",
         verbose_name=_("Execution"),
+        on_delete=models.PROTECT,
+        related_name="execution_groups",
+    )
+
+    group = models.ForeignKey(
+        "common.Group",
+        on_delete=models.PROTECT,
+        related_name="execution_groups",
+        verbose_name=_("Group"),
     )
 
     class Meta:
-        db_table = "relations_type_execution"
+        db_table = "relations_execution_group"
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
-                fields=("type", "execution"),
-                name="unique_type_execution",
+                fields=("execution", "group"),
+                name="unique_execution_group",
             ),
         ]
-        verbose_name = _("Type — execution relationship")
-        verbose_name_plural = _("Type — execution relationships")
-        db_table_comment = "Связь типов и исполнений продукции"
+        verbose_name = _("Execution — group relationship")
+        verbose_name_plural = _("Execution — group relationships")
+        db_table_comment = "Связь исполнений и групп продукции"
 
     def __str__(self):
-        return f"{self.type} — {self.execution}"
+        return f"{self.execution} — {self.group}"
 
 # 7. Связь типов и характеристик
 class TypeCharacteristic(models.Model):
