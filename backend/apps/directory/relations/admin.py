@@ -8,7 +8,7 @@ from .models import (
     SeriesProductColor,
     SeriesFrameColor,
     TypeModelGroup,
-    TypeExecution,
+    ExecutionGroup,
     TypeCharacteristic,
 )
 
@@ -77,17 +77,17 @@ class TypeModelGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     )
 
 
-@admin.register(TypeExecution) # Связь типов и исполнений
-class TypeExecutionAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
-    list_display = ("type", "execution", "status")
-    list_filter = ("type", "execution", "status")
+@admin.register(ExecutionGroup) # Связь исполнений и групп
+class ExecutionGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    list_display = ("execution", "group", "status")
+    list_filter = ("execution", "group", "status")
     search_fields = (
-        "type__typ_name",
         "execution__exc_name",
+        "group__grp_name",
     )
     ordering = (
-        "type__typ_name",
         "execution__exc_name",
+        "group__grp_name",
     )
 
 @admin.register(TypeCharacteristic) # Связь типов и характеристик

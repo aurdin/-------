@@ -176,6 +176,12 @@ class Characteristic(models.Model):
         max_length=255,
         blank=True,
     )
+    chr_symbol = models.CharField(
+        _("Symbol"),
+        max_length=20,
+        blank=True,
+        null=True,
+    )
     chr_description = models.TextField(
         _("Description"),
         null=True,
@@ -186,6 +192,8 @@ class Characteristic(models.Model):
         on_delete=models.PROTECT,
         related_name="characteristics",
         verbose_name=_("Characteristic group"),
+        null=True,
+        blank=True,
     )
     chr_unit = models.ForeignKey(
         Unit,

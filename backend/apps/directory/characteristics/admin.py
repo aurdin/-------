@@ -75,9 +75,11 @@ class UnitAdmin(DirectoryExportAdminMixin, TranslationAdmin):
 @admin.register(Characteristic)
 class CharacteristicAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     form = CharacteristicForm
+    exclude = ("chr_group",)
     list_display = (
         "chr_code",
         "chr_name",
+        "chr_symbol",
         "chr_unit",
         "chr_value_type",
         "chr_status",
