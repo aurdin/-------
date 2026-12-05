@@ -12,5 +12,10 @@
             {% translate "Import" %}
         </a>
     </li>
+    <li>
+        <a href="{% url truncate_url_name %}" style="color: white;">
+            {% translate "Clear table" %}
+        </a>
+    </li>
     {{ block.super }}
 {% endblock %}

@@ -77,10 +77,15 @@ class DirectoryImportService:
 
         headers = [str(value).strip() if value is not None else "" for value in rows[0]]
 
+        # Обрезаем пустые колонки справа
+        while headers and headers[-1] == "":
+            headers.pop()
+
         if not any(headers):
             raise ValidationError("Excel header row is empty.")
 
-        if len(headers) != len(set(headers)):
+        non_empty_headers = [h for h in headers if h]
+        if len(non_empty_headers) != len(set(non_empty_headers)):
             raise ValidationError("Excel file contains duplicate column headers.")
 
         data = []

@@ -4,7 +4,7 @@ from .models import Characteristic, CharacteristicGroup, Unit, CharacteristicVal
 from django import forms
 
 class CharacteristicGroupForm(UniqueTranslatedNameForm):
-    name_fields = ("chg_name_en", "chg_name_ru", "chg_name_uk")
+    name_fields = ("chg_name_ru", "chg_name_uk")
     duplicate_message = _("A characteristic group with this name already exists.")
 
     class Meta:
@@ -13,7 +13,7 @@ class CharacteristicGroupForm(UniqueTranslatedNameForm):
 
 
 class UnitForm(UniqueTranslatedNameForm):
-    name_fields = ("unt_name_en", "unt_name_ru", "unt_name_uk")
+    name_fields = ("unt_name_ru", "unt_name_uk")
     duplicate_message = _("A unit with this name already exists.")
 
     class Meta:
@@ -22,7 +22,7 @@ class UnitForm(UniqueTranslatedNameForm):
 
 
 class CharacteristicForm(UniqueTranslatedNameForm):
-    name_fields = ("chr_name_en", "chr_name_ru", "chr_name_uk")
+    name_fields = ("chr_name_ru", "chr_name_uk")
     duplicate_message = _("A characteristic with this name already exists.")
 
     class Meta:

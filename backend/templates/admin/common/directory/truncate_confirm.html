@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<p>{% blocktranslate with model=opts.verbose_name %}Are you sure you want to clear the entire <strong>{{ model }}</strong> table? All records will be deleted and ID counter will be reset to 1.{% endblocktranslate %}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="submit" value="{% translate "Yes, clear" %}" class="button default">
+    &nbsp;
+    <a href="{% url 'admin:'|add:opts.app_label|add:'_'|add:opts.model_name|add:'_changelist' %}" class="button cancel-link">
+        {% translate "Cancel" %}
+    </a>
+</form>
+{% endblock %}

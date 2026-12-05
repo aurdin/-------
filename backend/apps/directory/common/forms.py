@@ -16,7 +16,7 @@ from .models import (
 
 
 class CategoryForm(UniqueTranslatedNameForm):
-    name_fields = ("cat_name_en", "cat_name_ru", "cat_name_uk")
+    name_fields = ("cat_name_ru", "cat_name_uk")
     duplicate_message = _("A category with this name already exists.")
 
     class Meta:
@@ -25,7 +25,7 @@ class CategoryForm(UniqueTranslatedNameForm):
 
 
 class GroupForm(UniqueTranslatedNameForm):
-    name_fields = ("grp_name_en", "grp_name_ru", "grp_name_uk")
+    name_fields = ("grp_name_ru", "grp_name_uk")
     duplicate_message = _("A group with this name already exists.")
 
     class Meta:
@@ -34,7 +34,7 @@ class GroupForm(UniqueTranslatedNameForm):
 
 
 class BrandForm(UniqueTranslatedNameForm):
-    name_fields = ("brd_name_en", "brd_name_ru", "brd_name_uk")
+    name_fields = ("brd_name_ru", "brd_name_uk")
     duplicate_message = _("A brand with this name already exists.")
 
     class Meta:
@@ -43,7 +43,7 @@ class BrandForm(UniqueTranslatedNameForm):
 
 
 class SeriesForm(UniqueTranslatedNameForm):
-    name_fields = ("ser_name_en", "ser_name_ru", "ser_name_uk")
+    name_fields = ("ser_name_ru", "ser_name_uk")
     duplicate_message = _("A series with this name already exists.")
 
     class Meta:
@@ -52,7 +52,7 @@ class SeriesForm(UniqueTranslatedNameForm):
 
 
 class TypeForm(UniqueTranslatedNameForm):
-    name_fields = ("typ_name_en", "typ_name_ru", "typ_name_uk")
+    name_fields = ("typ_name_ru", "typ_name_uk")
     duplicate_message = _("A type with this name already exists.")
 
     class Meta:
@@ -61,7 +61,7 @@ class TypeForm(UniqueTranslatedNameForm):
 
 
 class ColorForm(UniqueTranslatedNameForm):
-    name_fields = ("clr_name_en", "clr_name_ru", "clr_name_uk")
+    name_fields = ("clr_name_ru", "clr_name_uk")
     duplicate_message = _("A color with this name already exists.")
 
     class Meta:
@@ -70,7 +70,7 @@ class ColorForm(UniqueTranslatedNameForm):
 
 
 class TypeModelForm(UniqueTranslatedNameForm):
-    name_fields = ("mdl_name_en", "mdl_name_ru", "mdl_name_uk")
+    name_fields = ("mdl_name_ru", "mdl_name_uk")
     duplicate_message = _("A type model with this name already exists.")
 
     class Meta:
@@ -79,7 +79,7 @@ class TypeModelForm(UniqueTranslatedNameForm):
 
 
 class ExecutionForm(UniqueTranslatedNameForm):
-    name_fields = ("exc_name_en", "exc_name_ru", "exc_name_uk")
+    name_fields = ("exc_name_ru", "exc_name_uk")
     duplicate_message = _("An execution with this name already exists.")
 
     class Meta:
@@ -88,7 +88,7 @@ class ExecutionForm(UniqueTranslatedNameForm):
 
 
 class SupplyVariantForm(UniqueTranslatedNameForm):
-    name_fields = ("sup_name_en", "sup_name_ru", "sup_name_uk")
+    name_fields = ("sup_name_ru", "sup_name_uk")
     duplicate_message = _("A supply variant with this name already exists.")
 
     class Meta:

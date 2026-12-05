@@ -637,3 +637,18 @@ msgstr "Связь исполнения с группой"
 
 msgid "Execution — group relationships"
 msgstr "Связи исполнений и групп"
+
+msgid "Clear table"
+msgstr "Очистить таблицу"
+
+msgid "Clear %(model)s table"
+msgstr "Очистить таблицу %(model)s"
+
+msgid "Are you sure you want to clear the entire <strong>%(model)s</strong> table? All records will be deleted and ID counter will be reset to 1."
+msgstr "Вы уверены, что хотите очистить всю таблицу <strong>%(model)s</strong>? Все записи будут удалены, а счётчик ID сброшен до 1."
+
+msgid "Yes, clear"
+msgstr "Да, очистить"
+
+msgid "Table %(table)s has been cleared."
+msgstr "Таблица %(table)s очищена."

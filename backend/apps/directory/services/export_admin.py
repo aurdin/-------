@@ -40,6 +40,11 @@ class DirectoryExportAdminMixin:
                 self.admin_site.admin_view(self.import_from_excel),
                 name=self._get_import_url_name(),
             ),
+            path(
+                "truncate/",
+                self.admin_site.admin_view(self.truncate_table),
+                name=self._get_truncate_url_name(),
+            ),
         ]
 
         return custom_urls + urls
@@ -53,6 +58,10 @@ class DirectoryExportAdminMixin:
 
         extra_context["import_url_name"] = (
             f"admin:{self._get_import_url_name()}"
+        )
+
+        extra_context["truncate_url_name"] = (
+            f"admin:{self._get_truncate_url_name()}"
         )
 
         return super().changelist_view(
@@ -165,6 +174,42 @@ class DirectoryExportAdminMixin:
             context,
         )
 
+    def truncate_table(self, request):
+        if request.method == "POST":
+            from django.db import connection
+
+            table = self.model._meta.db_table
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE'
+                )
+
+            messages.success(
+                request,
+                _("Table %(table)s has been cleared.") % {"table": table},
+            )
+
+            return redirect(
+                reverse(
+                    f"admin:{self.model._meta.app_label}_"
+                    f"{self.model._meta.model_name}_changelist"
+                )
+            )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Clear %(model)s table")
+            % {"model": self.model._meta.verbose_name},
+            "opts": self.model._meta,
+            "truncate_url_name": f"admin:{self._get_truncate_url_name()}",
+        }
+
+        return render(
+            request,
+            "admin/common/directory/truncate_confirm.html",
+            context,
+        )
+
     def _get_export_url_name(self):
         return (
             f"{self.model._meta.app_label}_"
@@ -175,4 +220,10 @@ class DirectoryExportAdminMixin:
         return (
             f"{self.model._meta.app_label}_"
             f"{self.model._meta.model_name}_import"
+        )
+
+    def _get_truncate_url_name(self):
+        return (
+            f"{self.model._meta.app_label}_"
+            f"{self.model._meta.model_name}_truncate"
         )
