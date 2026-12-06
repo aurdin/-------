@@ -1,21 +1,8 @@
 {% extends "admin/change_list.html" %}
-{% load i18n %}
+{% load admin_list %}
 
-{% block object-tools-items %}
-    <li>
-        <a href="{% url export_url_name %}">
-            {% translate "Export" %}
-        </a>
-    </li>
-    <li>
-        <a href="{% url import_url_name %}">
-            {% translate "Import" %}
-        </a>
-    </li>
-    <li>
-        <a href="{% url truncate_url_name %}" style="color: white;">
-            {% translate "Clear table" %}
-        </a>
-    </li>
-    {{ block.super }}
+{% block result_list %}
+  {% if action_form and actions_on_top %}{% admin_actions %}{% endif %}
+  {% result_list cl %}
+  {% if action_form and actions_on_bottom %}{% admin_actions %}{% endif %}
 {% endblock %}

@@ -4,12 +4,13 @@ from apps.directory.services.export_admin import DirectoryExportAdminMixin
 
 from .models import (
     GroupType,
-    SeriesType,
+    SeriesGroup,
     SeriesProductColor,
     SeriesFrameColor,
     TypeModelGroup,
     ExecutionGroup,
-    TypeCharacteristic,
+    ColorGroup,
+    GroupCharacteristic,
 )
 
 
@@ -24,43 +25,31 @@ class GroupTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     ordering = ("group", "type")
 
 
-@admin.register(SeriesType) # Связь серии и типа
-class SeriesTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
-    list_display = ("series", "type", "status")
-    list_filter = ("series", "type", "status")
+@admin.register(SeriesGroup) # Связь серии и группы
+class SeriesGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    list_display = ("series", "group", "status")
+    list_filter = ("series", "group", "status")
     search_fields = (
         "series__ser_name",
-        "type__typ_name",
+        "group__grp_name",
     )
-    ordering = ("series", "type")
+    ordering = ("series", "group")
 
 
-@admin.register(SeriesProductColor) # Связь серии и цвета продукта
-class SeriesProductColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+@admin.register(SeriesProductColor)
+class SeriesProductColorAdmin(admin.ModelAdmin):
     list_display = ("series", "color", "status")
-    list_filter = ("series", "color", "status")
-    search_fields = (
-        "series__ser_name",
-        "color__clr_name",
-    )
-    ordering = (
-        "series__ser_name",
-        "color__clr_name",
-    )
+
+    def get_model_perms(self, request):
+        return {}
 
 
-@admin.register(SeriesFrameColor) # Связь серии и цвета рамки
-class SeriesFrameColorAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+@admin.register(SeriesFrameColor)
+class SeriesFrameColorAdmin(admin.ModelAdmin):
     list_display = ("series", "color", "status")
-    list_filter = ("series", "color", "status")
-    search_fields = (
-        "series__ser_name",
-        "color__clr_name",
-    )
-    ordering = (
-        "series__ser_name",
-        "color__clr_name",
-    )
+
+    def get_model_perms(self, request):
+        return {}
 
 
 @admin.register(TypeModelGroup) # Связь моделей и групп
@@ -90,17 +79,28 @@ class ExecutionGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         "group__grp_name",
     )
 
-@admin.register(TypeCharacteristic) # Связь типов и характеристик
-class TypeCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+
+@admin.register(ColorGroup) # Связь цветов и групп
+class ColorGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    list_display = ("color", "group", "status")
+    list_filter = ("color", "group", "status")
+    search_fields = (
+        "color__clr_name",
+        "group__grp_name",
+    )
+    ordering = ("color", "group")
+
+
+@admin.register(GroupCharacteristic) # Связь групп и характеристик
+class GroupCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = (
-        "tch_type",
-        "tch_characteristic",
-        "tch_status",
+        "grp_group",
+        "grp_characteristic",
+        "grp_status",
         "date_updated",
     )
-
     list_filter = (
-        "tch_type",
-        "tch_characteristic",
-        "tch_status",
-    )    
+        "grp_group",
+        "grp_characteristic",
+        "grp_status",
+    )

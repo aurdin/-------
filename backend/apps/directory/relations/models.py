@@ -38,44 +38,38 @@ class GroupType(models.Model):
         return f"{self.group} — {self.type}"
 
 
-# 2. Связь серии и типа
-class SeriesType(models.Model):
+# 2. Связь серии и группы
+class SeriesGroup(models.Model):
     status = models.BooleanField(_("Status"), default=True)
 
     series = models.ForeignKey(
         "common.Series",
         verbose_name=_("Series"),
         on_delete=models.PROTECT,
-        related_name="series_types",
+        related_name="series_groups",
     )
 
-    type = models.ForeignKey(
-        "common.Type",
+    group = models.ForeignKey(
+        "common.Group",
         on_delete=models.PROTECT,
-        related_name="series_types",
-        verbose_name=_("Type"),
+        related_name="series_groups",
+        verbose_name=_("Group"),
     )
-    """brand = models.ForeignKey(
-        "common.Brand",
-        on_delete=models.PROTECT,
-        related_name="series_brands",
-        verbose_name=_("Brand"),
-    )"""
 
     class Meta:
-        db_table = "relations_series_type"
+        db_table = "relations_series_group"
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
-                fields=("series", "type"),
-                name="unique_series_type",
+                fields=("series", "group"),
+                name="unique_series_group",
             ),
         ]
-        verbose_name = _("Series — type relationship")
-        verbose_name_plural = _("Series — type relationships")
-        db_table_comment = "Связь серий и типов продукции"
+        verbose_name = _("Series — group relationship")
+        verbose_name_plural = _("Series — group relationships")
+        db_table_comment = "Связь серий и групп продукции"
 
     def __str__(self):
-        return f"{self.series} — {self.type}"
+        return f"{self.series} — {self.group}"
 
 
 # 3. Цвета товаров серии
@@ -213,21 +207,55 @@ class ExecutionGroup(models.Model):
     def __str__(self):
         return f"{self.execution} — {self.group}"
 
-# 7. Связь типов и характеристик
-class TypeCharacteristic(models.Model):
-    tch_type = models.ForeignKey(
-        "common.Type",
+# 8. Связь цветов и групп
+class ColorGroup(models.Model):
+    status = models.BooleanField(_("Status"), default=True)
+
+    color = models.ForeignKey(
+        "common.Color",
         on_delete=models.PROTECT,
-        related_name="type_characteristics",
-        verbose_name=_("Type"),
+        related_name="color_groups",
+        verbose_name=_("Color"),
     )
-    tch_characteristic = models.ForeignKey(
+
+    group = models.ForeignKey(
+        "common.Group",
+        on_delete=models.PROTECT,
+        related_name="color_groups",
+        verbose_name=_("Group"),
+    )
+
+    class Meta:
+        db_table = "relations_color_group"
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=("color", "group"),
+                name="unique_color_group",
+            ),
+        ]
+        verbose_name = _("Color — group relationship")
+        verbose_name_plural = _("Color — group relationships")
+        db_table_comment = "Связь цветов и групп продукции"
+
+    def __str__(self):
+        return f"{self.color} — {self.group}"
+
+
+# 7. Связь групп и характеристик
+class GroupCharacteristic(models.Model):
+    grp_group = models.ForeignKey(
+        "common.Group",
+        on_delete=models.PROTECT,
+        related_name="group_characteristics",
+        verbose_name=_("Group"),
+    )
+    grp_characteristic = models.ForeignKey(
         Characteristic,
         on_delete=models.PROTECT,
-        related_name="type_characteristics",
+        related_name="group_characteristics",
         verbose_name=_("Characteristic"),
     )
-    tch_status = models.BooleanField(
+    grp_status = models.BooleanField(
         _("Status"),
         default=True,
     )
@@ -241,18 +269,18 @@ class TypeCharacteristic(models.Model):
     )
 
     class Meta:
-        db_table = "relations_type_characteristic"
-        ordering = ("tch_type", "tch_characteristic")
-        verbose_name = _("Type — characteristic relationship")
-        verbose_name_plural = _("Type — characteristic relationships")
-        db_table_comment = "Связь типов продукции и характеристик"
+        db_table = "relations_group_characteristic"
+        ordering = ("grp_group", "grp_characteristic")
+        verbose_name = _("Group — characteristic relationship")
+        verbose_name_plural = _("Group — characteristic relationships")
+        db_table_comment = "Связь групп продукции и характеристик"
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
-                fields=("tch_type", "tch_characteristic"),
-                name="unique_type_characteristic",
+                fields=("grp_group", "grp_characteristic"),
+                name="unique_group_characteristic",
             ),
         ]
 
     def __str__(self):
-        return f"{self.tch_type} — {self.tch_characteristic}"
+        return f"{self.grp_group} — {self.grp_characteristic}"
     

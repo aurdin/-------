@@ -130,11 +130,11 @@ msgstr "Связь группы с типом"
 msgid "Group — type relationships"
 msgstr "Связи групп и типов"
 
-msgid "Series — type relationship"
-msgstr "Связь серии с типом"
+msgid "Series — group relationship"
+msgstr "Связь серии с группой"
 
-msgid "Series — type relationships"
-msgstr "Связи серий и типов"
+msgid "Series — group relationships"
+msgstr "Связи серий и групп"
 
 msgid "Series — product color relationship"
 msgstr "Цвет продукции серии"
@@ -231,11 +231,17 @@ msgstr "Вариант поставки"
 msgid "Supply variants"
 msgstr "Варианты поставки"
 
-msgid "Type — characteristic relationship"
-msgstr "Связь Характеристика-Тип"
+msgid "Color — group relationship"
+msgstr "Связь цвета с группой"
 
-msgid "Type — characteristic relationships"
-msgstr "Связи характеристик и типов"
+msgid "Color — group relationships"
+msgstr "Связи цветов и групп"
+
+msgid "Group — characteristic relationship"
+msgstr "Связь группы с характеристикой"
+
+msgid "Group — characteristic relationships"
+msgstr "Связи групп и характеристик"
 
 msgid "A characteristic group with this name already exists."
 msgstr "Группа характеристик с таким названием уже существует."

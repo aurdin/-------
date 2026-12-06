@@ -96,6 +96,12 @@ class Prices(models.Model):
 
 
 class Promotion(models.Model):
+    prm_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     name = models.CharField(max_length=255, verbose_name=_("Name"))
     description = models.TextField(blank=True, verbose_name=_("Description"))
     discount_percent = models.DecimalField(
@@ -161,6 +167,9 @@ class Promotion(models.Model):
             raise ValidationError({"discount_percent": _("Discount must be greater than 0 and no more than 100 percent.")})
 
     def save(self, *args, **kwargs):
+        if not self.prm_code:
+            from apps.catalog.services.codes import generate_code
+            self.prm_code = generate_code(self.__class__, "prm_code", "prm")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -332,6 +341,12 @@ class PromotionTarget(models.Model):
 
 
 class OrderDiscountSchedule(models.Model):
+    ods_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     name = models.CharField(max_length=255, verbose_name=_("Name"))
     status = models.BooleanField(default=True, verbose_name=_("Status"))
     valid_from = models.DateField(
@@ -376,6 +391,9 @@ class OrderDiscountSchedule(models.Model):
             )
 
     def save(self, *args, **kwargs):
+        if not self.ods_code:
+            from apps.catalog.services.codes import generate_code
+            self.ods_code = generate_code(self.__class__, "ods_code", "ods")
         self.full_clean()
         return super().save(*args, **kwargs)
 

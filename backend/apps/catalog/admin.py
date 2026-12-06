@@ -62,9 +62,8 @@ class ProductCharacteristicInline(admin.TabularInline):
             )
         return formset
 
+
 class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
-    actions = ("copy_selected_products",)
-    list_display = ("prd_code", "prd_article", "prd_name_ru", "status", "date_created")
 
     @admin.action(description=_("Copy selected products"))
     def copy_selected_products(self, request, queryset):
@@ -104,6 +103,7 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
             _("Created %(count)s product copies.") % {"count": copied},
             messages.SUCCESS,
         )
+
     list_display = ("prd_code", "prd_article", "prd_name_ru", "status", "date_created")
     list_filter = ("status", "type")
     search_fields = (

@@ -22,9 +22,44 @@ class DirectoryImportForm(forms.Form):
 
 
 class DirectoryExportAdminMixin:
-    """Добавляет универсальные импорт и экспорт справочника в Excel."""
+    """Добавляет универсальные импорт, экспорт и очистку справочника через actions."""
 
     change_list_template = "admin/common/directory/change_list.html"
+
+    def changelist_view(self, request, extra_context=None):
+        action = request.POST.get("action")
+        if action in ("action_export_to_excel", "action_import_from_excel", "action_truncate_table"):
+            handler = getattr(self, action)
+            return handler(request, None)
+        return super().changelist_view(request, extra_context)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions["action_export_to_excel"] = (
+            self.__class__.action_export_to_excel,
+            "action_export_to_excel",
+            _("Export"),
+        )
+        actions["action_import_from_excel"] = (
+            self.__class__.action_import_from_excel,
+            "action_import_from_excel",
+            _("Import"),
+        )
+        actions["action_truncate_table"] = (
+            self.__class__.action_truncate_table,
+            "action_truncate_table",
+            _("Clear table"),
+        )
+        return actions
+
+    def action_export_to_excel(self, request, queryset):
+        return redirect(reverse(f"admin:{self._get_export_url_name()}"))
+
+    def action_import_from_excel(self, request, queryset):
+        return redirect(reverse(f"admin:{self._get_import_url_name()}"))
+
+    def action_truncate_table(self, request, queryset):
+        return redirect(reverse(f"admin:{self._get_truncate_url_name()}"))
 
     def get_urls(self):
         urls = super().get_urls()
@@ -48,26 +83,6 @@ class DirectoryExportAdminMixin:
         ]
 
         return custom_urls + urls
-
-    def changelist_view(self, request, extra_context=None):
-        extra_context = extra_context or {}
-
-        extra_context["export_url_name"] = (
-            f"admin:{self._get_export_url_name()}"
-        )
-
-        extra_context["import_url_name"] = (
-            f"admin:{self._get_import_url_name()}"
-        )
-
-        extra_context["truncate_url_name"] = (
-            f"admin:{self._get_truncate_url_name()}"
-        )
-
-        return super().changelist_view(
-            request,
-            extra_context=extra_context,
-        )
 
     def export_to_excel(self, request):
         output = DirectoryExportService.export(

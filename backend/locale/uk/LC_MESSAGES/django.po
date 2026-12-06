@@ -1,656 +1,1316 @@
 # SOME DESCRIPTIVE TITLE.
+
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+
 # This file is distributed under the same license as the PACKAGE package.
+
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+
 #
+
 #, fuzzy
+
 msgid ""
+
 msgstr ""
+
 "Project-Id-Version: SmEl\n"
+
 "Report-Msgid-Bugs-To: \n"
+
 "POT-Creation-Date: 2026-10-06 12:18+0300\n"
+
 "Language: uk\n"
+
 "Content-Type: text/plain; charset=UTF-8\n"
+
 "Content-Transfer-Encoding: 8bit\n"
+
 "Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != "
+
 "11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % "
+
 "100 > 14) ? 1 : n % 1 == 0 && (n % 10 == 0 || (n % 10 >= 5 && n % 10 <= 9) "
+
 "|| (n % 100 >= 11 && n % 100 <= 14)) ? 2 : 3);\n"
 
+
+
 #: apps/catalog/apps.py:8
+
 msgid "Catalog"
+
 msgstr "Каталог"
 
+
+
 #: directory/common/apps.py:9
+
 msgid "Common"
+
 msgstr "Довідники"
 
+
+
 #: directory/common/models.py:39
+
 msgid "Category"
+
 msgstr "Категорія"
 
+
+
 #: directory/common/models.py:40
+
 msgid "Categories"
+
 msgstr "Категорії"
 
+
+
 #: directory/common/models.py:83
+
 msgid "Group"
+
 msgstr "Група"
 
+
+
 #: directory/common/models.py:84
+
 msgid "Groups"
+
 msgstr "Групи"
 
+
+
 #: directory/common/models.py:126
+
 msgid "Brand"
+
 msgstr "Бренд"
 
+
+
 #: directory/common/models.py:127
+
 msgid "Brands"
+
 msgstr "Бренди"
 
+
+
 #: directory/common/models.py:180 directory/common/models.py:181
+
 msgid "Series"
+
 msgstr "Серії"
 
+
+
 #: directory/common/models.py:228
+
 msgid "Type"
+
 msgstr "Тип"
 
+
+
 #: directory/common/models.py:229
+
 msgid "Types"
+
 msgstr "Типи"
 
+
+
 #: directory/common/models.py:266
+
 msgid "Group type"
+
 msgstr "Тип групи"
 
+
+
 #: directory/common/models.py:267
+
 msgid "Group types"
+
 msgstr "Типи груп"
 
+
+
 msgid "Series type"
+
 msgstr "Тип серії"
 
+
+
 msgid "Series types"
+
 msgstr "Типи серій"
 
+
+
 msgid "Protection degree"
+
 msgstr "Ступінь захисту"
 
+
+
 msgid "Protection degrees"
+
 msgstr "Ступені захисту"
 
+
+
 msgid "Color"
+
 msgstr "Колір"
 
+
+
 msgid "Colors"
+
 msgstr "Кольори"
 
+
+
 msgid "Series product color"
+
 msgstr "Колір товару серії"
 
+
+
 msgid "Series product colors"
+
 msgstr "Кольори товарів серії"
 
+
+
 msgid "Series frame color"
+
 msgstr "Колір рамки серії"
 
+
+
 msgid "Series frame colors"
+
 msgstr "Кольори рамок серії"
 
+
+
 msgid "Type model"
+
 msgstr "Модель типу"
 
+
+
 msgid "Type models"
+
 msgstr "Моделі типів"
 
+
+
 msgid "Type model type"
+
 msgstr "Зв’язок моделі з типом"
 
+
+
 msgid "Type model types"
+
 msgstr "Зв’язки моделей з типами"
 
+
+
 msgid "Execution"
+
 msgstr "Виконання"
+
+
 
 msgid "Executions"
+
 msgstr "Виконання"
 
+
+
 msgid "Type execution"
+
 msgstr "Зв’язок типу з виконанням"
 
+
+
 msgid "Type executions"
+
 msgstr "Зв’язки типів із виконаннями"
+
+
 
 # Зв’язки довідників
 
+
+
 msgid "Group — type relationship"
+
 msgstr "Зв’язок групи з типом"
 
+
+
 msgid "Group — type relationships"
+
 msgstr "Зв’язки груп і типів"
 
-msgid "Series — type relationship"
-msgstr "Зв’язок серії з типом"
 
-msgid "Series — type relationships"
-msgstr "Зв’язки серій і типів"
+
+msgid "Series — group relationship"
+
+msgstr "Зв’язок серії з групою"
+
+
+
+msgid "Series — group relationships"
+
+msgstr "Зв’язки серій і груп"
+
+
 
 msgid "Series — product color relationship"
+
 msgstr "Колір продукції серії"
 
+
+
 msgid "Series — product color relationships"
+
 msgstr "Кольори продукції серії"
 
+
+
 msgid "Series — frame color relationship"
+
 msgstr "Колір рамки серії"
 
+
+
 msgid "Series — frame color relationships"
+
 msgstr "Кольори рамок серії"
 
+
+
 msgid "Model — type relationship"
+
 msgstr "Зв’язок моделі з типом"
 
+
+
 msgid "Model — type relationships"
+
 msgstr "Зв’язки моделей і типів"
 
+
+
 msgid "Type — execution relationship"
+
 msgstr "Зв’язок типу з виконанням"
 
+
+
 msgid "Type — execution relationships"
+
 msgstr "Зв’язки типів і виконань"
 
+
+
 #: directory/characteristics/models.py
+
 msgid "Characteristic group"
+
 msgstr "Група характеристик"
 
+
+
 #: directory/characteristics/models.py
+
 msgid "Characteristic groups"
+
 msgstr "Групи характеристик"
 
+
+
 #: directory/characteristics/apps.py
+
 msgid "Characteristics"
+
 msgstr "Характеристики"
 
+
+
 #: directory/characteristics/models.py
+
 msgid "Unit"
+
 msgstr "Одиниця вимірювання"
 
+
+
 #: directory/characteristics/models.py
+
 msgid "Units"
+
 msgstr "Одиниці вимірювання"
 
+
+
 msgid "Code"
+
 msgstr "Код"
 
+
+
 msgid "Name"
+
 msgstr "Назва"
 
+
+
 msgid "Description"
+
 msgstr "Опис"
 
+
+
 msgid "Symbol"
+
 msgstr "Позначення"
 
+
+
 msgid "Status"
+
 msgstr "Статус"
 
+
+
 msgid "Date created"
+
 msgstr "Дата створення"
+
+
 
 msgid "Date updated"
+
 msgstr "Дата зміни"
+
+
 
 msgid "Type characteristic"
+
 msgstr "Тип характеристики"
 
+
+
 msgid "Type characteristics"
+
 msgstr "Типи характеристик"
 
+
+
 #: directory/characteristics/models.py
+
 msgid "Characteristic"
+
 msgstr "Характеристика"
 
+
+
 msgid "Export"
+
 msgstr "Експорт"
 
+
+
 msgid "Import"
+
 msgstr "Імпорт"
 
+
+
 msgid "Relations"
+
 msgstr "Відносини"
 
+
+
 msgid "Supply variant"
+
 msgstr "Варіант постачання"
 
+
+
 msgid "Supply variants"
+
 msgstr "Варіанти постачання"
 
-msgid "Type — characteristic relationship"
-msgstr "Зв'язок Характеристика-Тип"
 
-msgid "Type — characteristic relationships"
-msgstr "Зв'язки характеристик та типів"
+
+msgid "Color — group relationship"
+msgstr "Зв’язок кольору з групою"
+
+msgid "Color — group relationships"
+msgstr "Зв’язки кольорів і груп"
+
+msgid "Group — characteristic relationship"
+
+msgstr "Зв’язок групи з характеристикою"
+
+
+msgid "Group — characteristic relationships"
+
+msgstr "Зв’язки груп і характеристик"
+
 
 msgid "A characteristic group with this name already exists."
+
 msgstr "Група характеристик із такою назвою вже існує."
 
+
+
 msgid "A unit with this name already exists."
+
 msgstr "Одиниця вимірювання з такою назвою вже існує."
 
+
+
 msgid "A characteristic with this name already exists."
+
 msgstr "Характеристика з такою назвою вже існує."
 
+
+
 msgid "An entry with this name already exists."
+
 msgstr "Запис із такою назвою вже існує."
 
+
+
 msgid "Characteristic value"
+
 msgstr "Значення характеристики"
 
+
+
 msgid "Characteristic values"
+
 msgstr "Значення характеристик"
 
+
+
 msgid "Product name rule"
+
 msgstr "Правило формування назви"
 
+
+
 msgid "Product name rules"
+
 msgstr "Правила формування назви"
 
+
+
 msgid "Product name rule item"
+
 msgstr "Елемент правила назви"
 
+
+
 msgid "Product name rule items"
+
 msgstr "Елементи правила назви"
 
+
+
 msgid "Product"
+
 msgstr "Товар"
 
+
+
 msgid "Products"
+
 msgstr "Товари"
 
+
+
 msgid "Product classification"
+
 msgstr "Класифікація товару"
 
+
+
 msgid "Product characteristics"
+
 msgstr "Характеристики товару"
 
+
+
 msgid "Product characteristic"
+
 msgstr "Характеристика товару"
 
+
+
 msgid "Product photos"
+
 msgstr "Фотографії товару"
 
+
+
 msgid "Details"
+
 msgstr "Додаткова інформація"
 
+
+
 msgid "Notes"
+
 msgstr "Примітки"
 
+
+
 msgid "Product photo 1"
+
 msgstr "Фотографія товару 1"
 
+
+
 msgid "Product photo 2"
+
 msgstr "Фотографія товару 2"
 
+
+
 msgid "Product photo 3"
+
 msgstr "Фотографія товару 3"
 
+
+
 msgid "Packaging"
+
 msgstr "Пакування"
 
+
+
 msgid "Sales unit"
+
 msgstr "Одиниця продажу"
 
+
+
 msgid "Barcode"
+
 msgstr "Штрихкод"
 
+
+
 msgid "Value type"
+
 msgstr "Тип значення"
 
+
+
 msgid "Text value"
+
 msgstr "Текстове значення"
 
+
+
 msgid "Number value"
+
 msgstr "Числове значення"
 
+
+
 msgid "Boolean value"
+
 msgstr "Логічне значення"
+
+
 
 msgid "Reference value"
+
 msgstr "Значення довідника"
 
+
+
 msgid "Text"
+
 msgstr "Текст"
 
+
+
 msgid "Number"
+
 msgstr "Число"
 
+
+
 msgid "Boolean"
+
 msgstr "Логічне значення"
 
+
+
 msgid "Reference"
+
 msgstr "Значення з довідника"
 
+
+
 msgid "The value type cannot be changed while products use this characteristic."
+
 msgstr "Не можна змінити тип значення, поки характеристика використовується в товарах."
 
+
+
 msgid "Unsupported characteristic value type."
+
 msgstr "Непідтримуваний тип значення характеристики."
 
+
+
 msgid "Select a value from the selected characteristic's values."
+
 msgstr "Виберіть значення зі списку значень вибраної характеристики."
 
+
+
 msgid "The selected value must be a number for this characteristic."
+
 msgstr "Для цієї характеристики виберіть числове значення."
 
+
+
 msgid "The selected value must represent true or false for this characteristic."
+
 msgstr "Для цієї характеристики виберіть значення, що відповідає «так» або «ні»."
 
+
+
 msgid "Position"
+
 msgstr "Позиція"
 
+
+
 msgid "Component"
+
 msgstr "Компонент"
 
+
+
 msgid "Model"
+
 msgstr "Модель"
 
+
+
 msgid "Select either a standard component or a characteristic."
+
 msgstr "Виберіть компонент або характеристику."
 
+
+
 msgid "Value"
+
 msgstr "Значення"
 
+
+
 msgid "Import %(model)s from Excel"
+
 msgstr "Імпорт %(model)s з Excel"
 
+
+
 msgid "Excel file"
+
 msgstr "Файл Excel"
 
+
+
 msgid "Import from Excel"
+
 msgstr "Імпорт з Excel"
+
 msgid "Base pricing"
+
 msgstr "Базове ціноутворення"
 
+
+
 msgid "Base price"
+
 msgstr "Базова ціна"
 
+
+
 msgid "Base prices"
+
 msgstr "Базові ціни"
 
+
+
 msgid "Article"
+
 msgstr "Артикул товару"
 
+
+
 msgid "Normalized article"
+
 msgstr "Нормалізований артикул"
 
+
+
 msgid "Base price (UAH)"
+
 msgstr "Базова ціна (грн)"
 
+
+
 msgid "Valid from"
+
 msgstr "Дата початку дії"
 
+
+
 msgid "Valid to"
+
 msgstr "Дата завершення дії"
 
+
+
 msgid "Created at"
+
 msgstr "Дата створення"
 
+
+
 msgid "Updated at"
+
 msgstr "Дата зміни"
 
+
+
 msgid "Created by"
+
 msgstr "Автор"
 
+
+
 msgid "Updated by"
+
 msgstr "Редактор"
 
+
+
 msgid "Export XLSX"
+
 msgstr "Експорт XLSX"
 
+
+
 msgid "Export CSV"
+
 msgstr "Експорт CSV"
 
+
+
 msgid "Import base prices from XLSX"
+
 msgstr "Імпорт базових цін з XLSX"
 
+
+
 msgid "Upload an XLSX workbook."
+
 msgstr "Завантажте книгу XLSX."
 
+
+
 msgid "Amount is required."
+
 msgstr "Ціна обов’язкова."
 
+
+
 msgid "Amount must be a valid number."
+
 msgstr "Укажіть коректну ціну."
 
+
+
 msgid "Amount must use either a decimal comma or a decimal point."
+
 msgstr "Використовуйте в ціні десяткову кому або крапку."
 
+
+
 msgid "Negative prices are not allowed."
+
 msgstr "Від’ємні ціни заборонені."
 
+
+
 msgid "Amount exceeds the supported precision."
+
 msgstr "Ціна перевищує допустиму точність."
 
+
+
 msgid "Amount may not have more than two decimal places."
+
 msgstr "У ціні допускається не більше двох знаків після коми."
 
+
+
 msgid "Article is required."
+
 msgstr "Артикул обов’язковий."
 
+
+
 msgid "The uploaded file is not a valid XLSX workbook."
+
 msgstr "Завантажено некоректний файл XLSX."
 
+
+
 msgid "The workbook is empty."
+
 msgstr "Книга не містить даних."
 
+
+
 msgid "Required columns are missing: article and amount."
+
 msgstr "У файлі мають бути стовпці article та amount."
 
+
+
 msgid "The workbook contains no data rows."
+
 msgstr "У книзі немає рядків із даними."
 
+
+
 msgid "Start date cannot be earlier than today."
+
 msgstr "Дата початку не може бути раніше за сьогодні."
 
+
+
 msgid "Duplicate article in rows %(rows)s."
+
 msgstr "Артикул повторюється в рядках %(rows)s."
 
+
+
 msgid "Article was not found in the product catalog."
+
 msgstr "Артикул не знайдено в каталозі товарів."
 
+
+
 msgid "Import preview"
+
 msgstr "Попередній перегляд імпорту"
 
+
+
 msgid "Total rows"
+
 msgstr "Усього рядків"
 
+
+
 msgid "Valid rows"
+
 msgstr "Коректні рядки"
 
+
+
 msgid "Rows with errors"
+
 msgstr "Рядки з помилками"
 
+
+
 msgid "Product catalog validation is unavailable; article existence was not checked."
+
 msgstr "Перевірка каталогу недоступна; наявність артикулу не перевірено."
 
+
+
 msgid "Duplicate articles"
+
 msgstr "Артикули, що повторюються"
 
+
+
 msgid "rows"
+
 msgstr "рядки"
 
+
+
 msgid "Duplicate articles cancel the entire import."
+
 msgstr "Артикули, що повторюються, скасовують імпорт усього файлу."
 
+
+
 msgid "Row"
+
 msgstr "Рядок"
 
+
+
 msgid "Result"
+
 msgstr "Результат"
 
+
+
 msgid "Will be added"
+
 msgstr "Буде додано"
 
+
+
 msgid "Select the same XLSX workbook again to confirm the import."
+
 msgstr "Щоб підтвердити імпорт, виберіть ту саму книгу XLSX ще раз."
 
+
+
 msgid "Confirm import"
+
 msgstr "Підтвердити імпорт"
 
+
+
 msgid "The preview expired or is invalid. Preview the workbook again."
+
 msgstr "Попередній перегляд застарів або недійсний. Перевірте файл знову."
+
+
 
 msgid "Select the same XLSX workbook that was previewed."
+
 msgstr "Виберіть ту саму книгу XLSX, яку перевіряли."
 
+
+
 msgid "The workbook can no longer be imported. Preview it again."
+
 msgstr "Цей файл більше не можна імпортувати. Перевірте його знову."
+
+
 
 msgid "Import complete: %(created)s added; %(skipped)s skipped."
+
 msgstr "Імпорт завершено: додано %(created)s, пропущено %(skipped)s."
 
+
+
 msgid "Preview import"
+
 msgstr "Перевірити імпорт"
 
+
+
 msgid "Back to prices"
+
 msgstr "Повернутися до цін"
 
+
+
 msgid "Preview again"
+
 msgstr "Перевірити файл знову"
 
+
+
 msgid "CSV file"
+
 msgstr "Файл CSV"
 
+
+
 msgid "Upload a CSV file."
+
 msgstr "Завантажте файл CSV."
 
+
+
 msgid "Import base prices from CSV"
+
 msgstr "Імпорт базових цін з CSV"
 
+
+
 msgid "Import from CSV"
+
 msgstr "Імпорт із CSV"
 
+
+
 msgid "The uploaded file is not a valid CSV file."
+
 msgstr "Завантажено некоректний файл CSV."
 
+
+
 msgid "The input file is empty."
+
 msgstr "Файл не містить даних."
 
+
+
 msgid "The input file contains no data rows."
+
 msgstr "У файлі немає рядків із даними."
 
+
+
 msgid "Select the same file again to confirm the import."
+
 msgstr "Щоб підтвердити імпорт, виберіть той самий файл ще раз."
 
+
+
 msgid "Select the same file that was previewed."
+
 msgstr "Виберіть той самий файл, який перевіряли."
 
+
+
 msgid "The preview expired or is invalid. Preview the file again."
+
 msgstr "Попередній перегляд застарів або недійсний. Перевірте файл знову."
 
+
+
 msgid "The file can no longer be imported. Preview it again."
+
 msgstr "Цей файл більше не можна імпортувати. Перевірте його знову."
 
+
+
 msgid "Unsupported import file format."
+
 msgstr "Непідтримуваний формат файлу імпорту."
 
+
+
 msgid "Promotion"
+
 msgstr "Акція"
 
+
+
 msgid "Promotions"
+
 msgstr "Акції"
 
+
+
 msgid "Promotion target"
+
 msgstr "Ціль акції"
 
+
+
 msgid "Promotion targets"
+
 msgstr "Цілі акції"
 
+
+
 msgid "Choose exactly one promotion target: article, category, group, type, or color."
+
 msgstr "Виберіть рівно одну ціль акції: артикул, категорію, групу, тип або колір."
 
+
+
 msgid "Discount percent"
+
 msgstr "Знижка, %"
 
+
+
 msgid "Discount percent is required."
+
 msgstr "Укажіть розмір знижки у відсотках."
 
+
+
 msgid "Discount must be greater than 0 and no more than 100 percent."
+
 msgstr "Знижка має бути більшою за 0% і не перевищувати 100%."
 
+
+
 msgid "Order volume discount schedule"
+
 msgstr "Набір знижок від суми замовлення"
 
+
+
 msgid "Order volume discount schedules"
+
 msgstr "Набори знижок від суми замовлення"
 
+
+
 msgid "Order discount tier"
+
 msgstr "Рівень знижки на замовлення"
 
+
+
 msgid "Order discount tiers"
+
 msgstr "Рівні знижок на замовлення"
 
+
+
 msgid "Minimum order amount (UAH)"
+
 msgstr "Мінімальна сума замовлення, грн"
 
+
+
 msgid "Upper order amount (exclusive, UAH)"
+
 msgstr "Верхня межа суми замовлення (не включно), грн"
 
+
+
 msgid "The minimum order amount cannot be negative."
+
 msgstr "Мінімальна сума замовлення не може бути від’ємною."
 
+
+
 msgid "The upper order amount must be greater than the minimum."
+
 msgstr "Верхня межа суми має бути більшою за мінімальну."
 
+
+
 msgid "The end date must not be earlier than the start date."
+
 msgstr "Дата завершення не може бути раніше за дату початку."
 
+
+
 msgid "Order discount tiers in one schedule must not overlap."
+
 msgstr "Рівні знижки в одному наборі не мають перетинатися."
 
+
+
 msgid "Discounts apply"
+
 msgstr "Знижки діють"
 
+
+
 msgid "Other discounts apply"
+
 msgstr "Інші знижки діють"
 
+
+
 msgid "Discount"
+
 msgstr "Знижка"
 
+
+
 msgid "Discounts"
+
 msgstr "Знижки"
 
+
+
 msgid "Copy selected products"
+
 msgstr "Копіювати вибрані товари"
 
+
+
 msgid "Created %(count)s product copies."
+
 msgstr "Створено копій товарів: %(count)s."
 
+
+
 msgid "Model — group relationship"
+
 msgstr "Зв'язок моделі з групою"
 
+
+
 msgid "Model — group relationships"
+
 msgstr "Зв'язки моделей і груп"
 
+
+
 msgid "Execution — group relationship"
+
 msgstr "Зв'язок виконання з групою"
 
+
+
 msgid "Execution — group relationships"
+
 msgstr "Зв'язки виконань і груп"
 
+
+
 msgid "Clear table"
+
 msgstr "Очистити таблицю"
 
+
+
 msgid "Clear %(model)s table"
+
 msgstr "Очистити таблицю %(model)s"
 
+
+
 msgid "Are you sure you want to clear the entire <strong>%(model)s</strong> table? All records will be deleted and ID counter will be reset to 1."
+
 msgstr "Ви впевнені, що хочете очистити всю таблицю <strong>%(model)s</strong>? Усі записи буде видалено, а лічильник ID скинуто до 1."
 
+
+
 msgid "Yes, clear"
+
 msgstr "Так, очистити"
 
+
+
 msgid "Table %(table)s has been cleared."
+
 msgstr "Таблицю %(table)s очищено."
+
