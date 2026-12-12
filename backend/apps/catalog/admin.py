@@ -27,6 +27,11 @@ from apps.directory.services.export_admin import DirectoryExportAdminMixin, Dire
 from apps.directory.services.import_service import DirectoryImportService
 
 
+from apps.directory.relations.models import (
+    GroupType, TypeModelGroup, ExecutionGroup, ColorGroup, SeriesGroup, GroupCharacteristic,
+)
+
+
 class ProductCharacteristicInline(admin.TabularInline):
     model = ProductCharacteristic
     form = ProductCharacteristicAdminForm
@@ -36,6 +41,24 @@ class ProductCharacteristicInline(admin.TabularInline):
 
     def get_formset(self, request, obj=None, **kwargs):
         formset = super().get_formset(request, obj, **kwargs)
+
+        # Фильтрация характеристик по связи GroupCharacteristic
+        char_field = formset.form.base_fields["characteristic"]
+        if obj and obj.group_id:
+            char_ids = GroupCharacteristic.objects.filter(
+                grp_group_id=obj.group_id, grp_status=True
+            ).values_list("grp_characteristic_id", flat=True)
+            char_field.queryset = char_field.queryset.filter(pk__in=char_ids)
+
+        gc_admin = self.admin_site._registry.get(GroupCharacteristic)
+        if not isinstance(char_field.widget, RelatedFieldWidgetWrapper):
+            char_field.widget = RelatedFieldWidgetWrapper(
+                char_field.widget,
+                ProductCharacteristic._meta.get_field("characteristic").remote_field,
+                self.admin_site,
+                can_add_related=bool(gc_admin and gc_admin.has_add_permission(request)),
+            )
+
         value_field = formset.form.base_fields["value"]
         if not isinstance(value_field.widget, RelatedFieldWidgetWrapper):
             related_admin = self.admin_site._registry.get(CharacteristicValue)
@@ -64,6 +87,53 @@ class ProductCharacteristicInline(admin.TabularInline):
 
 
 class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        group_id = obj.group_id if obj and obj.group_id else None
+
+        if group_id:
+            # type — по GroupType
+            type_ids = GroupType.objects.filter(
+                group_id=group_id, status=True
+            ).values_list("type_id", flat=True)
+            form.base_fields["type"].queryset = (
+                form.base_fields["type"].queryset.filter(pk__in=type_ids)
+            )
+
+            # type_model — по TypeModelGroup
+            mdl_ids = TypeModelGroup.objects.filter(
+                group_id=group_id, status=True
+            ).values_list("type_model_id", flat=True)
+            form.base_fields["type_model"].queryset = (
+                form.base_fields["type_model"].queryset.filter(pk__in=mdl_ids)
+            )
+
+            # execution — по ExecutionGroup
+            exc_ids = ExecutionGroup.objects.filter(
+                group_id=group_id, status=True
+            ).values_list("execution_id", flat=True)
+            form.base_fields["execution"].queryset = (
+                form.base_fields["execution"].queryset.filter(pk__in=exc_ids)
+            )
+
+            # color — по ColorGroup
+            clr_ids = ColorGroup.objects.filter(
+                group_id=group_id, status=True
+            ).values_list("color_id", flat=True)
+            form.base_fields["color"].queryset = (
+                form.base_fields["color"].queryset.filter(pk__in=clr_ids)
+            )
+
+            # series — по SeriesGroup
+            ser_ids = SeriesGroup.objects.filter(
+                group_id=group_id, status=True
+            ).values_list("series_id", flat=True)
+            form.base_fields["series"].queryset = (
+                form.base_fields["series"].queryset.filter(pk__in=ser_ids)
+            )
+
+        return form
 
     @admin.action(description=_("Copy selected products"))
     def copy_selected_products(self, request, queryset):

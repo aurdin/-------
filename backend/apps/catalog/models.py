@@ -169,6 +169,8 @@ class ProductNameRuleComponent(models.Model):
     COMPONENT_PROTECTION = "protection_degree"
     COMPONENT_COLOR = "color"
     COMPONENT_SUPPLY = "supply_variant"
+    COMPONENT_BRAND = "brand"
+    COMPONENT_SERIES = "series"
     COMPONENT_CHOICES = (
         (COMPONENT_TYPE, _("Type")),
         (COMPONENT_MODEL, _("Model")),
@@ -176,6 +178,8 @@ class ProductNameRuleComponent(models.Model):
         (COMPONENT_PROTECTION, _("Protection degree")),
         (COMPONENT_COLOR, _("Color")),
         (COMPONENT_SUPPLY, _("Supply variant")),
+        (COMPONENT_BRAND, _("Brand")),
+        (COMPONENT_SERIES, _("Series")),
     )
 
     rule = models.ForeignKey(

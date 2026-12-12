@@ -48,6 +48,8 @@ class ProductNameService:
             Component.COMPONENT_PROTECTION: ("protection_degree", "ptd_name"),
             Component.COMPONENT_COLOR: ("color", "clr_name"),
             Component.COMPONENT_SUPPLY: ("supply_variant", "sup_name"),
+            Component.COMPONENT_BRAND: ("brand", "brd_name"),
+            Component.COMPONENT_SERIES: ("series", "ser_name"),
         }
         relation = fields.get(component)
         if relation is None:

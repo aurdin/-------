@@ -49,13 +49,6 @@ class DirectoryExportService:
             if isinstance(field, models.ForeignKey):
                 fields.append(
                     {
-                        "header": field.name,
-                        "field": field.name,
-                        "type": "foreign_key",
-                    }
-                )
-                fields.append(
-                    {
                         "header": f"{field.name}_value",
                         "field": field.name,
                         "type": "foreign_key_value",
