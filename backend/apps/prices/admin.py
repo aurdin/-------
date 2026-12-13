@@ -17,6 +17,8 @@ from django.utils.dateparse import parse_date
 from django.utils.translation import gettext_lazy as _
 from openpyxl import Workbook
 
+from modeltranslation.admin import TranslationAdmin  # type: ignore
+
 from apps.prices.forms import PriceImportConfirmForm, PriceImportForm
 from apps.prices.import_service import WorkbookImportError, analyze_import_file
 from apps.prices.models import Prices, Promotion, PromotionTarget, OrderDiscountSchedule, OrderDiscountTier
@@ -477,7 +479,7 @@ class OrderDiscountTierInline(admin.TabularInline):
 
 
 @admin.register(OrderDiscountSchedule)
-class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     list_display = ("ods_code", "name", "status", "valid_from", "valid_to")
     list_filter = ("status",)
     search_fields = ("ods_code", "name",)
@@ -485,7 +487,8 @@ class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     readonly_fields = ("ods_code", "created_at", "updated_at")
     fields = (
         "ods_code",
-        "name",
+        "name_ru", "name_uk", "name_en",
+        "note_ru", "note_uk", "note_en",
         "status",
         "valid_from",
         "valid_to",

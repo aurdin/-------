@@ -348,6 +348,7 @@ class OrderDiscountSchedule(models.Model):
         editable=False,
     )
     name = models.CharField(max_length=255, verbose_name=_("Name"))
+    note = models.TextField(blank=True, verbose_name=_("Note"))
     status = models.BooleanField(default=True, verbose_name=_("Status"))
     valid_from = models.DateField(
         null=True,

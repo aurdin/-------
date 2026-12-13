@@ -658,3 +658,6 @@ msgstr "Да, очистить"
 
 msgid "Table %(table)s has been cleared."
 msgstr "Таблица %(table)s очищена."
+
+msgid "Note"
+msgstr "Примечание"

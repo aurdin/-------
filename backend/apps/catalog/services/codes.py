@@ -1,10 +1,16 @@
-from django.db import transaction
+from django.db import connection
+from django.db.utils import NotSupportedError
 
 
 def generate_code(model, field_name, prefix):
-    with transaction.atomic():
-        last_object = model.objects.select_for_update().order_by("-id").first()
+    if connection.vendor != "postgresql":
+        raise NotSupportedError(
+            "Code generation requires PostgreSQL sequences."
+        )
 
-        next_number = 1 if last_object is None else last_object.id + 1
+    sequence_name = f"{model._meta.db_table}_{field_name}_seq"
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT nextval(%s::regclass)", [sequence_name])
+        next_number = cursor.fetchone()[0]
 
-        return f"{prefix}-{next_number:06d}"
+    return f"{prefix}-{next_number:06d}"

@@ -122,9 +122,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # INTERNATIONALIZATION
 
 LANGUAGES = (
-    ("en", "English"),
     ("ru", "Russian"),
     ("uk", "Ukrainian"),
+    ("en", "English"),
 )
 
 LANGUAGE_CODE = "en"

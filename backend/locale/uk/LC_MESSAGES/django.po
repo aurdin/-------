@@ -1314,3 +1314,6 @@ msgid "Table %(table)s has been cleared."
 
 msgstr "Таблицю %(table)s очищено."
 
+
+msgid "Note"
+msgstr "Примітка"

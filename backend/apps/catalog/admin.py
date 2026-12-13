@@ -135,12 +135,14 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
 
         return form
 
+    actions = ("copy_selected_products",)
+
     @admin.action(description=_("Copy selected products"))
     def copy_selected_products(self, request, queryset):
         copied = 0
         with transaction.atomic():
             for product in queryset.prefetch_related("characteristics"):
-                base_article = f"COPY-{product.prd_article}"
+                base_article = f"{product.prd_article} Copy"
                 article = base_article
                 suffix = 2
                 while Product.objects.filter(prd_article=article).exists():
@@ -186,21 +188,21 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     readonly_fields = (
         "prd_code",
         "date_created",
-        "prd_name_en",
         "prd_name_ru",
         "prd_name_uk",
-        "prd_description_en",
+        "prd_name_en",
         "prd_description_ru",
         "prd_description_uk",
-        "prd_characteristics_en",
+        "prd_description_en",
         "prd_characteristics_ru",
         "prd_characteristics_uk",
+        "prd_characteristics_en",
     )
     inlines = (ProductCharacteristicInline,)
     fieldsets = (
         (
             None,
-            {"fields": ("prd_code", "prd_article", ("prd_name_en", "prd_name_ru", "prd_name_uk"))},
+            {"fields": ("prd_code", "prd_article", ("prd_name_ru", "prd_name_uk", "prd_name_en"))},
         ),
         (
             _("Product classification"),
@@ -330,6 +332,6 @@ class RegisteredProductAdmin(ProductAdmin):
 
 
 @admin.register(ProductNameRule)
-class ProductNameRuleAdmin(admin.ModelAdmin):
-    list_display = ("group",)
+class ProductNameRuleAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    list_display = ("pnr_code", "group")
     inlines = (ProductNameRuleComponentInline,)

@@ -128,6 +128,9 @@ class Product(models.Model):
 
 
 class ProductNameRule(models.Model):
+    pnr_code = models.CharField(
+        _("Code"), max_length=20, unique=True, editable=False, null=True, blank=True,
+    )
     group = models.OneToOneField(
         Group,
         on_delete=models.CASCADE,
@@ -144,6 +147,8 @@ class ProductNameRule(models.Model):
         return str(self.group)
 
     def save(self, *args, **kwargs):
+        if not self.pnr_code:
+            self.pnr_code = generate_code(ProductNameRule, "pnr_code", "pnr")
         super().save(*args, **kwargs)
         self.refresh_product_names()
 
@@ -233,6 +238,7 @@ class ProductNameRuleComponent(models.Model):
         return f"{self.rule}: {self.component} ({self.position})"
 
     def save(self, *args, **kwargs):
+        self.full_clean()
         super().save(*args, **kwargs)
         self.rule.refresh_product_names()
 
@@ -334,6 +340,7 @@ class ProductCharacteristic(models.Model):
     def save(self, *args, **kwargs):
         if self.characteristic_id:
             self.value_type = self.characteristic.chr_value_type
+        self.full_clean()
         super().save(*args, **kwargs)
         self.product.save(update_fields=self.product_generated_fields())
 
