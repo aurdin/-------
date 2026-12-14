@@ -11,6 +11,7 @@ from openpyxl.utils.exceptions import InvalidFileException # type: ignore
 
 from .export import DirectoryExportService
 from .import_service import DirectoryImportService
+from apps.catalog.services.codes import reset_code_sequence
 
 
 class DirectoryImportForm(forms.Form):
@@ -198,6 +199,10 @@ class DirectoryExportAdminMixin:
                 cursor.execute(
                     f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE'
                 )
+
+            for field in self.model._meta.concrete_fields:
+                if field.name.endswith("_code"):
+                    reset_code_sequence(self.model, field.name)
 
             messages.success(
                 request,

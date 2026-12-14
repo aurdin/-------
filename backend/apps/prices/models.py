@@ -169,7 +169,7 @@ class Promotion(models.Model):
     def save(self, *args, **kwargs):
         if not self.prm_code:
             from apps.catalog.services.codes import generate_code
-            self.prm_code = generate_code(self.__class__, "prm_code", "prm")
+            self.prm_code = generate_code(self.__class__, "prm_code")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -394,7 +394,7 @@ class OrderDiscountSchedule(models.Model):
     def save(self, *args, **kwargs):
         if not self.ods_code:
             from apps.catalog.services.codes import generate_code
-            self.ods_code = generate_code(self.__class__, "ods_code", "ods")
+            self.ods_code = generate_code(self.__class__, "ods_code")
         self.full_clean()
         return super().save(*args, **kwargs)
 

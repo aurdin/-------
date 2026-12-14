@@ -6,7 +6,6 @@ from django.dispatch import receiver
 
 from apps.catalog.models import Product, ProductCharacteristic
 from apps.directory.characteristics.models import Characteristic, CharacteristicValue, Unit
-from apps.catalog.services.descriptions import ProductDescriptionService
 from apps.directory.common.models import (
     Brand,
     Category,
@@ -48,25 +47,15 @@ CLASSIFIER_PRODUCT_FIELDS = {
 def refresh_product_descriptions(sender, instance, **kwargs):
     product_field = CLASSIFIER_PRODUCT_FIELDS[sender]
     products = Product.objects.filter(**{f"{product_field}_id": instance.pk})
-    update_fields = tuple(
-        f"prd_description_{language}"
-        for language in ProductDescriptionService.LANGUAGES
-    )
-
-    for product in products.iterator():
-        ProductDescriptionService.populate(product)
-        Product.objects.filter(pk=product.pk).update(
-            **{
-                field: getattr(product, field)
-                for field in update_fields
-            }
-        )
+    Product.refresh_generated_fields(products, Product.DESCRIPTION_FIELDS)
 
 
 def refresh_generated_product_characteristics(product_ids):
     update_fields = ProductCharacteristic.product_generated_fields()
-    for product in Product.objects.filter(pk__in=product_ids).iterator():
-        product.save(update_fields=update_fields)
+    Product.refresh_generated_fields(
+        Product.objects.filter(pk__in=product_ids),
+        update_fields,
+    )
 
 
 @receiver(post_save, sender=Characteristic)

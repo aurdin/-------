@@ -46,6 +46,7 @@ class ProductListView(generics.ListAPIView):
             .prefetch_related(
                 "characteristics__characteristic",
                 "characteristics__value_reference",
+                "images",
             )
             .distinct()
         )
@@ -192,6 +193,7 @@ class ProductDetailView(generics.RetrieveAPIView):
             .prefetch_related(
                 "characteristics__characteristic",
                 "characteristics__value_reference",
+                "images",
             )
         )
 
@@ -357,4 +359,3 @@ class CatalogFiltersView(generics.GenericAPIView):
                 ).data,
             }
         )
-

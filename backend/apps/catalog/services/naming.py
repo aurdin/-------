@@ -13,7 +13,9 @@ class ProductNameService:
             return cls.NO_NAME
 
         parts = []
-        configured_components = list(rule.components.order_by("position"))
+        configured_components = getattr(rule, "_ordered_name_components", None)
+        if configured_components is None:
+            configured_components = list(rule.components.order_by("position"))
         if not configured_components:
             return cls.NO_NAME
         for item in configured_components:
@@ -86,8 +88,7 @@ class ProductNameService:
             value = str(value).strip() if value is not None else ""
             if not value:
                 continue
-            unit = cls.translated(item.unit or item.characteristic.chr_unit, "unt_symbol", language)
-            values.append(f"{value} {unit}".strip() if unit else value)
+            values.append(value)
         return values
 
     @classmethod
@@ -95,16 +96,31 @@ class ProductNameService:
         if not product.pk:
             return ""
 
-        item = product.characteristics.filter(
-            characteristic_id=characteristic_id, status=True
-        ).select_related("characteristic__chr_unit", "unit", "value_reference").first()
+        prefetched_characteristics = getattr(
+            product, "_prefetched_objects_cache", {}
+        ).get("characteristics")
+        if prefetched_characteristics is not None:
+            item = next(
+                (
+                    item
+                    for item in prefetched_characteristics
+                    if item.characteristic_id == characteristic_id and item.status
+                ),
+                None,
+            )
+        else:
+            item = product.characteristics.filter(
+                characteristic_id=characteristic_id, status=True
+            ).select_related(
+                "characteristic__chr_unit", "unit", "value_reference"
+            ).first()
         if item is None:
             return ""
-        value = cls.characteristic_values_for_item(item, language)
+        value = cls.characteristic_values_for_item(item, language, include_unit=False)
         return value
 
     @classmethod
-    def characteristic_values_for_item(cls, item, language):
+    def characteristic_values_for_item(cls, item, language, include_unit=True):
         if item.value_type == "text":
             value = item.value_text
         elif item.value_type == "number" and item.value_number is not None:
@@ -118,7 +134,9 @@ class ProductNameService:
         value = str(value).strip() if value is not None else ""
         if not value:
             return ""
-        unit = cls.translated(
-            item.unit or item.characteristic.chr_unit, "unt_symbol", language
-        )
-        return f"{value} {unit}".strip() if unit else value
+        if include_unit:
+            unit = cls.translated(
+                item.unit or item.characteristic.chr_unit, "unt_symbol", language
+            )
+            return f"{value} {unit}".strip() if unit else value
+        return value

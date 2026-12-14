@@ -74,7 +74,6 @@ class CharacteristicGroup(models.Model):
             self.chg_code = generate_code(
                 self.__class__,
                 "chg_code",
-                "chg",
             )
         super().save(*args, **kwargs)
 
@@ -148,7 +147,6 @@ class Unit(models.Model):
             self.unt_code = generate_code(
                 self.__class__,
                 "unt_code",
-                "unt",
             )
         super().save(*args, **kwargs) 
 
@@ -254,7 +252,6 @@ class Characteristic(models.Model):
             self.chr_code = generate_code(
                 self.__class__,
                 "chr_code",
-                "chr",
             )
         super().save(*args, **kwargs)
 
@@ -323,7 +320,5 @@ class CharacteristicValue(models.Model):
             self.cv_code = generate_code(
                 self.__class__,
                 "cv_code",
-                "cv",
             )
         super().save(*args, **kwargs)
-

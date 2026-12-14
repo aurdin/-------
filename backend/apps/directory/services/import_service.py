@@ -248,12 +248,11 @@ class DirectoryImportService:
             return model(**{code_field.name: code})
 
         instance = model()
-        prefix = code_field.name.rsplit("_", 1)[0]
 
         setattr(
             instance,
             code_field.name,
-            generate_code(model, code_field.name, prefix),
+            generate_code(model, code_field.name),
         )
 
         return instance

@@ -146,7 +146,8 @@ class ProductNameServiceTests(TestCase):
 
         name = ProductNameService.build(product)
 
-        self.assertIn("16 А", name)
+        self.assertIn("16", name)
+        self.assertNotIn("16 А", name)
 
     def test_inactive_product_characteristic_is_not_included(self):
         characteristic = Characteristic.objects.create(
@@ -167,6 +168,7 @@ class ProductNameServiceTests(TestCase):
         name = ProductNameService.build(product)
 
         self.assertNotIn("16 А", name)
+        self.assertNotIn("16", name)
 
     def test_text_characteristic_is_included(self):
         characteristic = Characteristic.objects.create(
@@ -230,7 +232,7 @@ class ProductNameServiceTests(TestCase):
 
         self.assertIn("Красный", name)
 
-    def test_characteristic_unit_is_appended(self):
+    def test_characteristic_unit_is_not_appended_to_name(self):
         characteristic = Characteristic.objects.create(
             name="Напряжение",
             value_type=Characteristic.VALUE_TYPE_NUMBER,
@@ -248,5 +250,6 @@ class ProductNameServiceTests(TestCase):
 
         name = ProductNameService.build(product)
 
-        self.assertIn("230 В", name)
+        self.assertIn("230", name)
+        self.assertNotIn("230 В", name)
 

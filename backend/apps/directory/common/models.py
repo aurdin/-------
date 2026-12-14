@@ -70,7 +70,6 @@ class Category(models.Model):
             self.cat_code = generate_code(
                 Category,
                 "cat_code",
-                "cat",
             )
         super().save(*args, **kwargs)
 
@@ -142,7 +141,6 @@ class Group(models.Model):
             self.grp_code = generate_code(
                 Group,
                 "grp_code",
-                "grp",
             )
         super().save(*args, **kwargs)
 
@@ -215,7 +213,6 @@ class Brand(models.Model):
             self.brd_code = generate_code(
                 Brand,
                 "brd_code",
-                "brd",
             )
         super().save(*args, **kwargs)
 
@@ -294,7 +291,6 @@ class Series(models.Model):
             self.ser_code = generate_code(
                 Series,
                 "ser_code",
-                "ser",
             )
         super().save(*args, **kwargs)
 
@@ -366,7 +362,6 @@ class Type(models.Model):
             self.typ_code = generate_code(
                 Type,
                 "typ_code",
-                "typ",
             )
         super().save(*args, **kwargs)
 
@@ -421,7 +416,6 @@ class ProtectionDegree(models.Model):
             self.ptd_code = generate_code(
                 ProtectionDegree,
                 "ptd_code",
-                "ptd",
             )
         super().save(*args, **kwargs)
 
@@ -494,7 +488,6 @@ class Color(models.Model):
             self.clr_code = generate_code(
                 Color,
                 "clr_code",
-                "clr",
             )
         super().save(*args, **kwargs)
 
@@ -567,7 +560,6 @@ class TypeModel(models.Model):
             self.mdl_code = generate_code(
                 TypeModel,
                 "mdl_code",
-                "mdl",
             )
         super().save(*args, **kwargs)
 
@@ -640,7 +632,6 @@ class Execution(models.Model):
             self.exc_code = generate_code(
                 Execution,
                 "exc_code",
-                "exc",
             )
         super().save(*args, **kwargs)
 
@@ -712,10 +703,8 @@ class SupplyVariant(models.Model):
             self.sup_code = generate_code(
                 SupplyVariant,
                 "sup_code",
-                "sup",
             )
         super().save(*args, **kwargs)
 
     def __str__(self):
         return self.sup_name
-

@@ -4,6 +4,7 @@ from django.utils.translation import get_language
 from apps.catalog.models import (
     Product,
     ProductCharacteristic,
+    ProductImage,
 )
 from apps.catalog.services.naming import ProductNameService
 
@@ -53,10 +54,15 @@ class ProductCharacteristicSerializer(serializers.ModelSerializer):
         return unit.unt_name if unit else None
 
 
-class ProductImageSerializer(serializers.Serializer):
-    id = serializers.IntegerField()
-    image = serializers.CharField()
-    status = serializers.BooleanField()
+class ProductImageSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductImage
+        fields = ("id", "image", "status")
+
+    def get_image(self, obj):
+        return obj.image.url if obj.image else None
 
 
 
@@ -80,7 +86,7 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
-    images = serializers.SerializerMethodField()
+    images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Product
@@ -114,13 +120,6 @@ class ProductSerializer(serializers.ModelSerializer):
         if language not in ProductNameService.LANGUAGES:
             language = "ru"
         return getattr(obj, f"prd_name_{language}", None) or ProductNameService.build(obj, language)
-
-    def get_images(self, obj):
-        return [
-            {"id": index, "image": getattr(obj, field).url, "status": True}
-            for index, field in enumerate(("product_image_1", "product_image_2", "product_image_3"), start=1)
-            if getattr(obj, field)
-        ]
 
     @staticmethod
     def _reference(obj):
@@ -178,4 +177,3 @@ class CatalogFilterCharacteristicSerializer(serializers.Serializer):
     value_type = serializers.CharField()
     unit = serializers.CharField(allow_null=True)
     values = CatalogFilterCharacteristicValueSerializer(many=True)
-
