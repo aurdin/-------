@@ -501,6 +501,10 @@ class ProductNameRuleComponent(models.Model):
 class ProductCharacteristic(models.Model):
     VALUE_TYPE_CHOICES = Characteristic.VALUE_TYPE_CHOICES
 
+    phr_code = models.CharField(
+        _("Code"), max_length=20, unique=True, editable=False,
+        null=True, blank=True,
+    )
     product = models.ForeignKey(
         Product, on_delete=models.CASCADE, related_name="characteristics"
     )
@@ -589,6 +593,8 @@ class ProductCharacteristic(models.Model):
     def save(self, *args, **kwargs):
         if self.characteristic_id:
             self.value_type = self.characteristic.chr_value_type
+        if not self.phr_code:
+            self.phr_code = generate_code(type(self), "phr_code")
         self.full_clean()
         super().save(*args, **kwargs)
         self.product.save(update_fields=self.product_generated_fields())

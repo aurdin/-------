@@ -1,6 +1,8 @@
 """Admin configuration for product catalog models."""
 
 from zipfile import BadZipFile
+from io import BytesIO
+from decimal import Decimal, InvalidOperation
 
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
@@ -13,7 +15,7 @@ from modeltranslation.admin import TranslationAdmin  # type: ignore
 from openpyxl.utils.exceptions import InvalidFileException  # type: ignore
 from django.forms.models import BaseInlineFormSet
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
-from apps.directory.characteristics.models import CharacteristicValue, Unit
+from apps.directory.characteristics.models import Characteristic, CharacteristicValue, Unit
 
 from apps.catalog.models import (
     Product,
@@ -26,6 +28,8 @@ from apps.catalog.forms import ProductCharacteristicAdminForm
 from apps.catalog.services.product_import import ProductImportService
 from apps.directory.services.export_admin import DirectoryExportAdminMixin, DirectoryImportForm
 from apps.directory.services.import_service import DirectoryImportService
+from django.http import HttpResponse
+from openpyxl import Workbook
 
 
 from apps.directory.relations.models import (
@@ -462,3 +466,302 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
 class ProductNameRuleAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("pnr_code", "group")
     inlines = (ProductNameRuleComponentInline,)
+
+
+@admin.register(ProductCharacteristic)
+class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    form = ProductCharacteristicAdminForm
+    list_display = (
+        "id",
+        "phr_code",
+        "product",
+        "characteristic",
+        "display_value",
+        "unit",
+        "status",
+    )
+    list_filter = ("status", "value_type", "characteristic")
+    search_fields = (
+        "phr_code",
+        "product__prd_code",
+        "product__prd_article",
+        "characteristic__chr_name",
+        "value_text",
+    )
+    list_select_related = (
+        "product",
+        "characteristic",
+        "unit",
+        "value_reference",
+    )
+    ordering = ("product__prd_article", "characteristic__chr_name", "id")
+    actions_on_top = True
+    actions_on_bottom = False
+
+    @admin.display(description=_("Value"), ordering="value_text")
+    def display_value(self, obj):
+        if obj.value_reference_id:
+            return obj.value_reference
+        if obj.value_text is not None:
+            return obj.value_text
+        if obj.value_number is not None:
+            return obj.value_number
+        if obj.value_boolean is not None:
+            return obj.value_boolean
+        return "—"
+
+    def export_to_excel(self, request):
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = "product_characteristics"
+        worksheet.append((
+            "id", "phr_code", "product_value", "characteristic_value",
+            "unit_value", "value", "status",
+        ))
+
+        for obj in self.model.objects.select_related(
+            "product", "characteristic", "unit", "value_reference"
+        ).order_by("id"):
+            worksheet.append((
+                obj.pk,
+                obj.phr_code,
+                obj.product.prd_code,
+                obj.characteristic.chr_code,
+                obj.unit.unt_code if obj.unit_id else None,
+                self._export_value(obj),
+                obj.status,
+            ))
+
+        output = BytesIO()
+        workbook.save(output)
+        output.seek(0)
+
+        response = HttpResponse(
+            output.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = (
+            'attachment; filename="product_characteristics.xlsx"'
+        )
+        return response
+
+    @staticmethod
+    def _export_value(obj):
+        if obj.value_reference_id:
+            return obj.value_reference.cv_value
+        if obj.value_text is not None:
+            return obj.value_text
+        if obj.value_number is not None:
+            return str(obj.value_number)
+        if obj.value_boolean is not None:
+            return "true" if obj.value_boolean else "false"
+        return None
+
+    def import_from_excel(self, request):
+        form = DirectoryImportForm(request.POST or None, request.FILES or None)
+
+        if request.method == "POST" and form.is_valid():
+            try:
+                headers, rows = DirectoryImportService.read_workbook(
+                    form.cleaned_data["file"]
+                )
+                required = {"product_value", "characteristic_value", "value"}
+                missing = required - set(headers)
+                if missing:
+                    raise ValidationError(
+                        _("Required columns are missing: %(columns)s.")
+                        % {"columns": ", ".join(sorted(missing))}
+                    )
+                if not rows:
+                    raise ValidationError(_("The Excel file contains no data rows."))
+
+                with transaction.atomic():
+                    for row in rows:
+                        values = row["values"]
+                        row_number = row["row_number"]
+
+                        product_code = str(values.get("product_value") or "").strip()
+                        product = Product.objects.filter(prd_code=product_code).first()
+                        if product is None:
+                            raise ValidationError(
+                                _("Row %(row)s: product code '%(code)s' was not found.")
+                                % {"row": row_number, "code": product_code}
+                            )
+
+                        characteristic_code = str(
+                            values.get("characteristic_value") or ""
+                        ).strip()
+                        characteristic = Characteristic.objects.filter(
+                            chr_code=characteristic_code
+                        ).first()
+                        if characteristic is None:
+                            raise ValidationError(
+                                _("Row %(row)s: characteristic code '%(code)s' was not found.")
+                                % {"row": row_number, "code": characteristic_code}
+                            )
+
+                        raw_phr_code = str(values.get("phr_code") or "").strip()
+
+                        raw_id = values.get("id")
+                        characteristic_value = None
+                        if raw_id not in (None, ""):
+                            try:
+                                characteristic_value = self.model.objects.select_related(
+                                    "product", "characteristic"
+                                ).get(pk=int(raw_id))
+                            except (TypeError, ValueError, self.model.DoesNotExist) as exc:
+                                raise ValidationError(
+                                    _("Row %(row)s: characteristic ID is invalid.")
+                                    % {"row": row_number}
+                                ) from exc
+
+                        if characteristic_value is None:
+                            characteristic_value = self.model.objects.filter(
+                                product=product,
+                                characteristic=characteristic,
+                            ).first()
+                        if characteristic_value is None and raw_phr_code:
+                            characteristic_value = self.model.objects.filter(
+                                phr_code=raw_phr_code
+                            ).first()
+                        if characteristic_value is None:
+                            characteristic_value = self.model(
+                                product=product,
+                                characteristic=characteristic,
+                            )
+
+                        characteristic_value.product = product
+                        characteristic_value.characteristic = characteristic
+                        if raw_phr_code:
+                            characteristic_value.phr_code = raw_phr_code
+
+                        unit_code = str(values.get("unit_value") or "").strip()
+                        if unit_code:
+                            unit = Unit.objects.filter(unt_code=unit_code).first()
+                            if unit is None:
+                                raise ValidationError(
+                                    _("Row %(row)s: unit code '%(code)s' was not found.")
+                                    % {"row": row_number, "code": unit_code}
+                                )
+                            characteristic_value.unit = unit
+                        else:
+                            characteristic_value.unit = characteristic.chr_unit
+
+                        raw_status = values.get("status", True)
+                        if isinstance(raw_status, str):
+                            normalized_status = raw_status.strip().lower()
+                            if normalized_status not in {
+                                "true", "false", "1", "0", "yes", "no"
+                            }:
+                                raise ValidationError(
+                                    _("Row %(row)s: status must be true or false.")
+                                    % {"row": row_number}
+                                )
+                            characteristic_value.status = normalized_status in {
+                                "true", "1", "yes"
+                            }
+                        else:
+                            characteristic_value.status = bool(raw_status)
+
+                        raw_value = values.get("value")
+                        if raw_value is None:
+                            raise ValidationError(
+                                _("Row %(row)s: value is required.")
+                                % {"row": row_number}
+                            )
+                        value_text = str(raw_value).strip()
+
+                        reference = CharacteristicValue.objects.filter(
+                            cv_characteristic=characteristic,
+                            cv_value=value_text,
+                        ).first()
+                        if reference is None:
+                            raise ValidationError(
+                                _("Row %(row)s: value '%(value)s' was not found for characteristic '%(characteristic)s'.")
+                                % {
+                                    "row": row_number,
+                                    "value": value_text,
+                                    "characteristic": characteristic,
+                                }
+                            )
+
+                        characteristic_value.value_type = characteristic.chr_value_type
+                        characteristic_value.value_text = None
+                        characteristic_value.value_number = None
+                        characteristic_value.value_boolean = None
+                        characteristic_value.value_reference = None
+
+                        if characteristic.chr_value_type == "text":
+                            characteristic_value.value_text = reference.cv_value
+                        elif characteristic.chr_value_type == "number":
+                            try:
+                                characteristic_value.value_number = Decimal(
+                                    reference.cv_value.replace(",", ".")
+                                )
+                            except (InvalidOperation, ValueError) as exc:
+                                raise ValidationError(
+                                    _("Row %(row)s: characteristic value must be a number.")
+                                    % {"row": row_number}
+                                ) from exc
+                        elif characteristic.chr_value_type == "boolean":
+                            normalized = reference.cv_value.strip().casefold()
+                            true_values = {"1", "true", "yes", "да", "так", "on", "вкл", "увімкнено"}
+                            false_values = {"0", "false", "no", "нет", "ні", "off", "выкл", "вимкнено"}
+                            if normalized in true_values:
+                                characteristic_value.value_boolean = True
+                            elif normalized in false_values:
+                                characteristic_value.value_boolean = False
+                            else:
+                                raise ValidationError(
+                                    _("Row %(row)s: characteristic value must represent true or false.")
+                                    % {"row": row_number}
+                                )
+                        elif characteristic.chr_value_type == "reference":
+                            characteristic_value.value_reference = reference
+                        else:
+                            raise ValidationError(
+                                _("Row %(row)s: unsupported characteristic value type.")
+                                % {"row": row_number}
+                            )
+
+                        characteristic_value.full_clean()
+                        characteristic_value.save()
+
+                messages.success(
+                    request,
+                    _("Product characteristic import completed successfully."),
+                )
+                return redirect(
+                    reverse(
+                        f"admin:{self.model._meta.app_label}_"
+                        f"{self.model._meta.model_name}_changelist"
+                    )
+                )
+            except ValidationError as exc:
+                form.add_error("file", "; ".join(str(message) for message in exc.messages))
+            except (BadZipFile, InvalidFileException, OSError):
+                form.add_error(
+                    "file",
+                    _("The uploaded file is not a valid Excel workbook."),
+                )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Import product characteristics from Excel"),
+            "opts": self.model._meta,
+            "form": form,
+        }
+        return render(
+            request,
+            "admin/common/directory/import_form.html",
+            context,
+        )
+
+    def truncate_table(self, request):
+        response = super().truncate_table(request)
+        if request.method == "POST":
+            Product.refresh_generated_fields(
+                Product.objects.all(),
+                Product.NAME_FIELDS + Product.CHARACTERISTICS_FIELDS,
+            )
+        return response
