@@ -746,6 +746,38 @@ msgid "Import from Excel"
 
 msgstr "Імпорт з Excel"
 
+msgid "Product description"
+
+msgstr "Опис товару"
+
+msgid "Product description rule"
+
+msgstr "Правило формування опису товару"
+
+msgid "Product description rules"
+
+msgstr "Правила формування опису товару"
+
+msgid "Product description rule item"
+
+msgstr "Джерело опису товару"
+
+msgid "Product description rule items"
+
+msgstr "Джерела опису товару"
+
+msgid "Description source"
+
+msgstr "Джерело опису"
+
+msgid "The description rule must include every source exactly once."
+
+msgstr "Правило опису має містити кожне джерело рівно один раз."
+
+msgid "Each description source must have a unique position."
+
+msgstr "Кожне джерело опису має мати унікальну позицію."
+
 msgid "Base pricing"
 
 msgstr "Базове ціноутворення"

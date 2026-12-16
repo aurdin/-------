@@ -62,7 +62,21 @@ class ProductImageSerializer(serializers.ModelSerializer):
         fields = ("id", "image", "status")
 
     def get_image(self, obj):
-        return obj.image.url if obj.image else None
+        if not obj.image:
+            return None
+
+        image_name = obj.image.name.replace("\\", "/")
+        request = self.context.get("request")
+
+        if image_name.startswith("media/"):
+            image_name = image_name.removeprefix("media/")
+        else:
+            image_name = image_name.rsplit("/", 1)[-1]
+
+        if request is not None:
+            return request.build_absolute_uri(f"/media/{image_name}")
+
+        return f"/media/{image_name}"
 
 
 

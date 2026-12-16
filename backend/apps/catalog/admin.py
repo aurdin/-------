@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.html import format_html, linebreaks
 from django.utils.translation import gettext_lazy as _
 from modeltranslation.admin import TranslationAdmin  # type: ignore
 from openpyxl.utils.exceptions import InvalidFileException  # type: ignore
@@ -19,6 +20,8 @@ from apps.directory.characteristics.models import Characteristic, Characteristic
 
 from apps.catalog.models import (
     Product,
+    ProductDescriptionRule,
+    ProductDescriptionRuleComponent,
     ProductCharacteristic,
     ProductImage,
     ProductNameRule,
@@ -30,11 +33,28 @@ from apps.directory.services.export_admin import DirectoryExportAdminMixin, Dire
 from apps.directory.services.import_service import DirectoryImportService
 from django.http import HttpResponse
 from openpyxl import Workbook
+from apps.catalog.services.descriptions import ProductDescriptionService
 
 
 from apps.directory.relations.models import (
     GroupType, TypeModelGroup, ExecutionGroup, ColorGroup, SeriesGroup, GroupCharacteristic,
 )
+
+
+def image_preview(image_field, size=60):
+    if not image_field:
+        return "—"
+    try:
+        url = image_field.url
+    except (AttributeError, ValueError):
+        return "—"
+    return format_html(
+        '<img src="{}" alt="" style="width: {}px; height: {}px; '
+        'object-fit: cover; border-radius: 4px;" />',
+        url,
+        size,
+        size,
+    )
 
 
 class ProductCharacteristicInline(admin.TabularInline):
@@ -94,11 +114,58 @@ class ProductCharacteristicInline(admin.TabularInline):
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
-    fields = ("image", "position", "status")
+    fields = ("image_preview", "image", "position", "status")
+    readonly_fields = ("image_preview",)
     ordering = ("position", "id")
+
+    @admin.display(description=_("Preview"))
+    def image_preview(self, obj):
+        return image_preview(obj.image if obj else None, size=80)
 
 
 class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("images")
+
+    @admin.display(description=_("Code"), ordering="prd_code")
+    def code_link(self, obj):
+        return obj.prd_code
+
+    @admin.display(description=_("Article"), ordering="prd_article")
+    def article_link(self, obj):
+        return obj.prd_article
+
+    @admin.display(description=_("Photo"))
+    def photo_preview(self, obj):
+        images = getattr(obj, "_prefetched_objects_cache", {}).get("images")
+        if images is not None:
+            image = next((item for item in images if item.status and item.image), None)
+        else:
+            image = obj.images.filter(status=True).exclude(image="").first()
+        return image_preview(image.image if image else None)
+
+    def _description_preview(self, obj, language):
+        if obj is None:
+            return "—"
+        text = (
+            getattr(obj, f"prd_description_{language}", "")
+            if obj.pk
+            else ProductDescriptionService.build(obj, language)
+        )
+        return linebreaks(text) if text else "—"
+
+    @admin.display(description=_("Description (RU)"))
+    def description_preview_ru(self, obj):
+        return self._description_preview(obj, "ru")
+
+    @admin.display(description=_("Description (UK)"))
+    def description_preview_uk(self, obj):
+        return self._description_preview(obj, "uk")
+
+    @admin.display(description=_("Description (EN)"))
+    def description_preview_en(self, obj):
+        return self._description_preview(obj, "en")
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
@@ -195,7 +262,8 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
             messages.SUCCESS,
         )
 
-    list_display = ("prd_code", "prd_article", "prd_name_ru", "status", "date_created")
+    list_display = ("photo_preview", "code_link", "article_link", "prd_name_ru", "status", "date_created")
+    list_display_links = ("code_link", "article_link")
     list_filter = ("status", "type")
     search_fields = (
         "prd_code",
@@ -217,6 +285,7 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "prd_characteristics_uk",
         "prd_characteristics_en",
     )
+    
     inlines = (ProductCharacteristicInline, ProductImageInline)
     fieldsets = (
         (
@@ -338,128 +407,79 @@ class ProductNameRuleComponentInline(admin.TabularInline):
         js = ("admin/catalog/product_name_rule_v2.js",)
 
 
+class ProductDescriptionRuleComponentInlineFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        forms = [form for form in self.forms if form.cleaned_data]
+        classifiers = [form.instance.classifier for form in forms]
+        expected = {
+            classifier
+            for classifier, _label in ProductDescriptionRuleComponent.CLASSIFIER_CHOICES
+        }
+        positions = [form.cleaned_data["position"] for form in forms]
+        if len(classifiers) != len(expected) or set(classifiers) != expected:
+            raise ValidationError(
+                _("The description rule must include every source exactly once.")
+            )
+        if len(positions) != len(set(positions)):
+            raise ValidationError(
+                _("Each description source must have a unique position.")
+            )
+
+
+class ProductDescriptionRuleComponentInline(admin.TabularInline):
+    model = ProductDescriptionRuleComponent
+    formset = ProductDescriptionRuleComponentInlineFormSet
+    fields = ("position", "classifier")
+    readonly_fields = ("classifier",)
+    ordering = ("position", "pk")
+    extra = 0
+    min_num = len(ProductDescriptionRuleComponent.CLASSIFIER_CHOICES)
+    max_num = len(ProductDescriptionRuleComponent.CLASSIFIER_CHOICES)
+    can_delete = False
+
+
 @admin.register(Product)
 class RegisteredProductAdmin(ProductAdmin):
     pass
 
 
+@admin.register(ProductDescriptionRule)
+class ProductDescriptionRuleAdmin(admin.ModelAdmin):
+    fields = ()
+    inlines = (ProductDescriptionRuleComponentInline,)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def save_related(self, request, form, formsets, change):
+        rule_changed = any(
+            formset.model is ProductDescriptionRuleComponent and formset.has_changed()
+            for formset in formsets
+        )
+        super().save_related(request, form, formsets, change)
+        if rule_changed:
+            Product.refresh_generated_fields(
+                Product.objects.all(),
+                Product.DESCRIPTION_FIELDS,
+            )
+
+
 @admin.register(ProductImage)
 class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
-    list_display = ("id", "product", "image", "position", "status")
-    list_filter = ("status",)
-    search_fields = ("product__prd_code", "product__prd_article")
-    list_select_related = ("product",)
-    ordering = ("product__prd_article", "position", "id")
-    actions_on_top = True
-    actions_on_bottom = False
+    list_display = ("id", "product", "image_preview", "position", "status")
+    readonly_fields = ("image_preview",)
+    fields = ("product", "image_preview", "image", "position", "status")
 
-    def import_from_excel(self, request):
-        form = DirectoryImportForm(request.POST or None, request.FILES or None)
-        if request.method == "POST" and form.is_valid():
-            try:
-                headers, rows = DirectoryImportService.read_workbook(
-                    form.cleaned_data["file"]
-                )
-                required = {"product_value", "image", "position"}
-                missing = required - set(headers)
-                if missing:
-                    raise ValidationError(
-                        _("Required columns are missing: %(columns)s.")
-                        % {"columns": ", ".join(sorted(missing))}
-                    )
-                if not rows:
-                    raise ValidationError(_("The Excel file contains no data rows."))
-
-                with transaction.atomic():
-                    for row in rows:
-                        values = row["values"]
-                        product_code = str(values.get("product_value") or "").strip()
-                        product = Product.objects.filter(prd_code=product_code).first()
-                        if product is None:
-                            raise ValidationError(
-                                _("Row %(row)s: product code '%(code)s' was not found.")
-                                % {"row": row["row_number"], "code": product_code}
-                            )
-
-                        image_name = str(values.get("image") or "").strip()
-                        if not image_name:
-                            raise ValidationError(
-                                _("Row %(row)s: image path is required.")
-                                % {"row": row["row_number"]}
-                            )
-
-                        try:
-                            position = int(values["position"])
-                        except (TypeError, ValueError) as exc:
-                            raise ValidationError(
-                                _("Row %(row)s: position must be an integer.")
-                                % {"row": row["row_number"]}
-                            ) from exc
-
-                        raw_id = values.get("id")
-                        image = None
-                        if raw_id not in (None, ""):
-                            try:
-                                image = ProductImage.objects.get(pk=int(raw_id))
-                            except (TypeError, ValueError, ProductImage.DoesNotExist) as exc:
-                                raise ValidationError(
-                                    _("Row %(row)s: image ID is invalid.")
-                                    % {"row": row["row_number"]}
-                                ) from exc
-
-                        if image is None:
-                            image = ProductImage()
-                        image.product = product
-                        image.image = image_name
-                        image.position = position
-                        raw_status = values.get("status", True)
-                        if isinstance(raw_status, str):
-                            normalized_status = raw_status.strip().lower()
-                            if normalized_status not in {
-                                "true", "false", "1", "0", "yes", "no"
-                            }:
-                                raise ValidationError(
-                                    _("Row %(row)s: status must be true or false.")
-                                    % {"row": row["row_number"]}
-                                )
-                            image.status = normalized_status in {"true", "1", "yes"}
-                        else:
-                            image.status = bool(raw_status)
-                        image.full_clean()
-                        image.save()
-
-                messages.success(
-                    request,
-                    _("Photo import completed successfully."),
-                )
-                return redirect(
-                    reverse(
-                        f"admin:{self.model._meta.app_label}_"
-                        f"{self.model._meta.model_name}_changelist"
-                    )
-                )
-            except ValidationError as exc:
-                form.add_error(
-                    "file",
-                    "; ".join(str(message) for message in exc.messages),
-                )
-            except (BadZipFile, InvalidFileException, OSError):
-                form.add_error(
-                    "file",
-                    _("The uploaded file is not a valid Excel workbook."),
-                )
-
-        context = {
-            **self.admin_site.each_context(request),
-            "title": _("Import product photos from Excel"),
-            "opts": self.model._meta,
-            "form": form,
-        }
-        return render(
-            request,
-            "admin/common/directory/import_form.html",
-            context,
-        )
+    @admin.display(description=_("Preview"))
+    def image_preview(self, obj):
+        return image_preview(obj.image if obj else None, size=80)
 
 
 @admin.register(ProductNameRule)
@@ -765,3 +785,13 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                 Product.NAME_FIELDS + Product.CHARACTERISTICS_FIELDS,
             )
         return response
+
+    @admin.display(description=_("Code"), ordering="prd_code")
+    def code_link(self, obj):
+        url = reverse("admin:catalog_product_change", args=[obj.pk])
+        return format_html('<a href="{}">{}</a>', url, obj.prd_code)
+
+    @admin.display(description=_("Article"), ordering="prd_article")
+    def article_link(self, obj):
+        url = reverse("admin:catalog_product_change", args=[obj.pk])
+        return format_html('<a href="{}">{}</a>', url, obj.prd_article)

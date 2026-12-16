@@ -6,21 +6,29 @@ from apps.catalog.models import Product
 
 
 class ProductSaveOptimizationTests(SimpleTestCase):
-    @patch.object(Product.objects, "bulk_update")
-    def test_refresh_generated_fields_saves_in_batches(self, bulk_update):
+    @patch.object(Product._base_manager, "db_manager")
+    def test_refresh_generated_fields_saves_in_batches(self, db_manager):
         products = [Product(prd_code=f"prd-{index:06d}") for index in range(3)]
         for product in products:
             product.populate_generated_fields = Mock()
 
+        database_manager = Mock()
+        db_manager.return_value = database_manager
+        bulk_update = database_manager.bulk_update
         queryset = Mock()
         queryset.select_related.return_value.iterator.return_value = iter(products)
 
-        Product.refresh_generated_fields(
-            queryset,
-            Product.DESCRIPTION_FIELDS,
-            batch_size=2,
-        )
+        with patch(
+            "apps.catalog.services.descriptions.ProductDescriptionService.get_classifiers",
+            return_value=(),
+        ) as get_classifiers:
+            Product.refresh_generated_fields(
+                queryset,
+                Product.DESCRIPTION_FIELDS,
+                batch_size=2,
+            )
 
+        get_classifiers.assert_called_once_with()
         self.assertEqual(bulk_update.call_count, 2)
         bulk_update.assert_any_call(
             products[:2],
@@ -34,7 +42,7 @@ class ProductSaveOptimizationTests(SimpleTestCase):
         )
         for product in products:
             product.populate_generated_fields.assert_called_once_with(
-                Product.DESCRIPTION_FIELDS
+                Product.DESCRIPTION_FIELDS, ()
             )
 
     @patch("django.db.models.Model.save")

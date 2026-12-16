@@ -32,3 +32,26 @@ class ProductImageAdminTests(SimpleTestCase):
             model_admin.change_list_template,
             "admin/common/directory/change_list.html",
         )
+
+    def test_preview_exists_in_admin_tables_and_inlines(self):
+        from apps.catalog.models import Product
+
+        product_admin = admin.site._registry[Product]
+        image_admin = admin.site._registry[ProductImage]
+
+        self.assertIn("photo_preview", product_admin.list_display)
+        self.assertIn("image_preview", image_admin.list_display)
+        self.assertIn("code_link", product_admin.list_display)
+        self.assertIn("article_link", product_admin.list_display)
+        self.assertEqual(
+            product_admin.list_display_links,
+            ("code_link", "article_link"),
+        )
+
+        inline = next(
+            inline
+            for inline in product_admin.inlines
+            if getattr(inline, "model", None) is ProductImage
+        )
+        self.assertIn("image_preview", inline.fields)
+        self.assertIn("image_preview", inline.readonly_fields)

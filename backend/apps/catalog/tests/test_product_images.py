@@ -34,7 +34,7 @@ class ProductImageTests(SimpleTestCase):
         ):
             image.save()
 
-        self.assertEqual(image.image.name, "photos/duplicate.jpg")
+        self.assertEqual(image.image.name, "duplicate.jpg")
         self.assertTrue(image.image._committed)
         model_save.assert_called_once()
 
@@ -57,12 +57,12 @@ class ProductImageTests(SimpleTestCase):
             [
                 {
                     "id": 19,
-                    "image": "/products/first.jpg",
+                    "image": "/media/first.jpg",
                     "status": True,
                 },
                 {
                     "id": 24,
-                    "image": "/products/second.jpg",
+                    "image": "/media/second.jpg",
                     "status": False,
                 },
             ],

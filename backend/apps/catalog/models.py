@@ -21,7 +21,7 @@ from apps.directory.common.models import (
     TypeModel,
 )
 
-
+# Перечень продуктов
 class Product(models.Model):
     NAME_FIELDS = tuple(
         f"prd_name_{language}" for language in ("en", "ru", "uk")
@@ -257,7 +257,7 @@ class Product(models.Model):
             self._refresh_generated_snapshot(fields)
 
 
-    def populate_generated_fields(self, fields):
+    def populate_generated_fields(self, fields, description_classifiers=None):
         fields = set(fields)
         if fields & set(self.NAME_FIELDS):
             from apps.catalog.services.naming import ProductNameService
@@ -266,7 +266,10 @@ class Product(models.Model):
         if fields & set(self.DESCRIPTION_FIELDS):
             from apps.catalog.services.descriptions import ProductDescriptionService
 
-            ProductDescriptionService.populate(self)
+            if description_classifiers is None:
+                ProductDescriptionService.populate(self)
+            else:
+                ProductDescriptionService.populate(self, description_classifiers)
         if fields & set(self.CHARACTERISTICS_FIELDS):
             from apps.catalog.services.product_characteristics import (
                 ProductCharacteristicsService,
@@ -309,10 +312,18 @@ class Product(models.Model):
                     .order_by("id"),
                 ),
             )
+        description_classifiers = None
+        if set(fields) & set(cls.DESCRIPTION_FIELDS):
+            from apps.catalog.services.descriptions import ProductDescriptionService
+
+            description_classifiers = ProductDescriptionService.get_classifiers()
         batch = []
 
         for product in products.iterator(chunk_size=batch_size):
-            product.populate_generated_fields(fields)
+            if description_classifiers is None:
+                product.populate_generated_fields(fields)
+            else:
+                product.populate_generated_fields(fields, description_classifiers)
             batch.append(product)
             if len(batch) >= batch_size:
                 cls._base_manager.db_manager(database).bulk_update(
@@ -338,7 +349,7 @@ class ProductImage(models.Model):
     )
     image = models.ImageField(
         _("Product photo"),
-        upload_to="photos/",
+        upload_to="",
     )
     position = models.PositiveIntegerField(_("Position"), default=1)
     status = models.BooleanField(_("Status"), default=True)
@@ -496,6 +507,61 @@ class ProductNameRuleComponent(models.Model):
         result = super().delete(*args, **kwargs)
         rule.refresh_product_names()
         return result
+
+
+class ProductDescriptionRule(models.Model):
+    rule_key = models.CharField(
+        _("Key"), max_length=32, unique=True, default="default", editable=False
+    )
+
+    class Meta:
+        db_table = "catalog_product_description_rule"
+        verbose_name = _("Product description rule")
+        verbose_name_plural = _("Product description rules")
+
+    def __str__(self):
+        return str(_("Product description"))
+
+
+class ProductDescriptionRuleComponent(models.Model):
+    CLASSIFIER_CHOICES = (
+        ("category", _("Category")),
+        ("group", _("Group")),
+        ("type", _("Type")),
+        ("type_model", _("Type model")),
+        ("execution", _("Execution")),
+        ("protection_degree", _("Protection degree")),
+        ("color", _("Color")),
+        ("supply_variant", _("Supply variant")),
+        ("brand", _("Brand")),
+        ("series", _("Series")),
+    )
+
+    rule = models.ForeignKey(
+        ProductDescriptionRule,
+        on_delete=models.CASCADE,
+        related_name="components",
+        verbose_name=_("Rule"),
+    )
+    classifier = models.CharField(
+        _("Description source"), max_length=32, choices=CLASSIFIER_CHOICES
+    )
+    position = models.PositiveSmallIntegerField(_("Position"))
+
+    class Meta:
+        db_table = "catalog_product_description_rule_component"
+        ordering = ("position", "pk")
+        verbose_name = _("Product description rule item")
+        verbose_name_plural = _("Product description rule items")
+        constraints = (
+            models.UniqueConstraint(
+                fields=("rule", "classifier"),
+                name="uq_description_rule_classifier",
+            ),
+        )
+
+    def __str__(self):
+        return str(self.get_classifier_display())
 
 
 class ProductCharacteristic(models.Model):

@@ -138,9 +138,12 @@ TIME_ZONE = "Europe/Kyiv"
 USE_I18N = True
 
 
-# STATIC FILES
+# STATIC AND MEDIA FILES
 
 STATIC_URL = "static/"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "photos"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

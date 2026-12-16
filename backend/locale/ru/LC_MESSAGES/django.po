@@ -389,6 +389,30 @@ msgstr "Базовая цена"
 msgid "Base prices"
 msgstr "Базовые цены"
 
+msgid "Product description"
+msgstr "Описание товара"
+
+msgid "Product description rule"
+msgstr "Правило формирования описания товара"
+
+msgid "Product description rules"
+msgstr "Правила формирования описания товара"
+
+msgid "Product description rule item"
+msgstr "Источник описания товара"
+
+msgid "Product description rule items"
+msgstr "Источники описания товара"
+
+msgid "Description source"
+msgstr "Источник описания"
+
+msgid "The description rule must include every source exactly once."
+msgstr "Правило описания должно содержать каждый источник ровно один раз."
+
+msgid "Each description source must have a unique position."
+msgstr "У каждого источника описания должна быть уникальная позиция."
+
 msgid "Article"
 msgstr "Артикул товара"
 
