@@ -62,7 +62,7 @@ def refresh_generated_product_characteristics(product_ids):
 def refresh_characteristic_products(sender, instance, **kwargs):
     product_ids = ProductCharacteristic.objects.filter(
         characteristic_id=instance.pk
-    ).values_list("product_id", flat=True)
+    ).values_list("product__pk", flat=True)
     refresh_generated_product_characteristics(product_ids)
 
 
@@ -70,7 +70,7 @@ def refresh_characteristic_products(sender, instance, **kwargs):
 def refresh_unit_products(sender, instance, **kwargs):
     product_ids = ProductCharacteristic.objects.filter(
         Q(unit_id=instance.pk) | Q(characteristic__chr_unit_id=instance.pk)
-    ).values_list("product_id", flat=True)
+    ).values_list("product__pk", flat=True)
     refresh_generated_product_characteristics(product_ids)
 
 
@@ -78,5 +78,5 @@ def refresh_unit_products(sender, instance, **kwargs):
 def refresh_characteristic_value_products(sender, instance, **kwargs):
     product_ids = ProductCharacteristic.objects.filter(
         value_reference_id=instance.pk
-    ).values_list("product_id", flat=True)
+    ).values_list("product__pk", flat=True)
     refresh_generated_product_characteristics(product_ids)

@@ -138,5 +138,13 @@ class ProductNameService:
             unit = cls.translated(
                 item.unit or item.characteristic.chr_unit, "unt_symbol", language
             )
-            return f"{value} {unit}".strip() if unit else value
+            if unit:
+                normalized_value = value.rstrip()
+                normalized_unit = unit.strip()
+                if normalized_unit and not (
+                    normalized_value == normalized_unit
+                    or normalized_value.endswith(f" {normalized_unit}")
+                ):
+                    return f"{normalized_value} {normalized_unit}"
+            return value
         return value

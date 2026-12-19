@@ -3,9 +3,11 @@
 from zipfile import BadZipFile
 from io import BytesIO
 from decimal import Decimal, InvalidOperation
+from pathlib import PurePosixPath
 
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Max
 from django.shortcuts import redirect, render
@@ -45,8 +47,22 @@ def image_preview(image_field, size=60):
     if not image_field:
         return "—"
     try:
-        url = image_field.url
-    except (AttributeError, ValueError):
+        image_name = image_field.name
+        if default_storage.exists(image_name):
+            url = image_field.url
+        else:
+            image_basename = PurePosixPath(image_name).name
+            image_stem = PurePosixPath(image_basename).stem
+            _, filenames = default_storage.listdir("")
+            matches = [
+                filename
+                for filename in filenames
+                if PurePosixPath(filename).stem == image_stem
+            ]
+            if len(matches) != 1:
+                return "—"
+            url = default_storage.url(matches[0])
+    except (AttributeError, NotImplementedError, OSError, ValueError):
         return "—"
     return format_html(
         '<img src="{}" alt="" style="width: {}px; height: {}px; '
@@ -214,7 +230,22 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
 
         return form
 
-    actions = ("copy_selected_products",)
+    actions = ("copy_selected_products", "refresh_selected_products")
+
+    @admin.action(description=_("Обновить"))
+    def refresh_selected_products(self, request, queryset):
+        fields = (
+            Product.NAME_FIELDS
+            + Product.DESCRIPTION_FIELDS
+            + Product.CHARACTERISTICS_FIELDS
+        )
+        count = queryset.count()
+        Product.refresh_generated_fields(queryset, fields)
+        self.message_user(
+            request,
+            _("Updated computed fields for %(count)s products.") % {"count": count},
+            messages.SUCCESS,
+        )
 
     @admin.action(description=_("Copy selected products"))
     def copy_selected_products(self, request, queryset):
@@ -473,6 +504,7 @@ class ProductDescriptionRuleAdmin(admin.ModelAdmin):
 
 @admin.register(ProductImage)
 class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
+    import_export_fields = ("id", "product_value", "image", "position", "status")
     list_display = ("id", "product", "image_preview", "position", "status")
     readonly_fields = ("image_preview",)
     fields = ("product", "image_preview", "image", "position", "status")
@@ -480,6 +512,182 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     @admin.display(description=_("Preview"))
     def image_preview(self, obj):
         return image_preview(obj.image if obj else None, size=80)
+
+    def export_to_excel(self, request):
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.title = "product_images"
+        worksheet.append(self.import_export_fields)
+
+        for obj in self.model.objects.select_related("product").order_by("id"):
+            worksheet.append((
+                obj.pk,
+                obj.product.prd_article,
+                obj.image.name or None,
+                obj.position,
+                obj.status,
+            ))
+
+        output = BytesIO()
+        workbook.save(output)
+        output.seek(0)
+        response = HttpResponse(
+            output.getvalue(),
+            content_type=(
+                "application/vnd.openxmlformats-officedocument."
+                "spreadsheetml.sheet"
+            ),
+        )
+        response["Content-Disposition"] = 'attachment; filename="product_images.xlsx"'
+        return response
+
+    def _import_rows(self, rows):
+        created = 0
+        updated = 0
+
+        with transaction.atomic():
+            for row in rows:
+                values = row["values"]
+                row_number = row["row_number"]
+
+                product_value = str(values.get("product_value") or "").strip()
+                product = Product.objects.filter(prd_code=product_value).first()
+                if product is None:
+                    product = Product.objects.filter(
+                        prd_article=product_value
+                    ).first()
+                if product is None:
+                    raise ValidationError(
+                        _("Row %(row)s: product '%(value)s' was not found.")
+                        % {"row": row_number, "value": product_value}
+                    )
+
+                raw_id = values.get("id")
+                instance = None
+                if raw_id not in (None, ""):
+                    if isinstance(raw_id, float) and raw_id.is_integer():
+                        raw_id = int(raw_id)
+                    try:
+                        image_id = int(raw_id)
+                    except (TypeError, ValueError) as exc:
+                        raise ValidationError(
+                            _("Row %(row)s: image ID is invalid.")
+                            % {"row": row_number}
+                        ) from exc
+
+                    instance = self.model.objects.filter(pk=image_id).first()
+                    if instance is None:
+                        raise ValidationError(
+                            _("Row %(row)s: image ID '%(id)s' was not found.")
+                            % {"row": row_number, "id": image_id}
+                        )
+
+                is_new = instance is None
+                if is_new:
+                    instance = self.model()
+
+                instance.product = product
+                image_path = values.get("image")
+                if image_path is not None and str(image_path).strip():
+                    instance.image = str(image_path).strip()
+                elif is_new:
+                    raise ValidationError(
+                        _("Row %(row)s: image is required.") % {"row": row_number}
+                    )
+
+                raw_position = values.get("position")
+                if raw_position not in (None, ""):
+                    if isinstance(raw_position, float) and raw_position.is_integer():
+                        raw_position = int(raw_position)
+                    try:
+                        instance.position = int(raw_position)
+                    except (TypeError, ValueError) as exc:
+                        raise ValidationError(
+                            _("Row %(row)s: position must be an integer.")
+                            % {"row": row_number}
+                        ) from exc
+
+                raw_status = values.get("status")
+                if raw_status not in (None, ""):
+                    if isinstance(raw_status, str):
+                        normalized_status = raw_status.strip().lower()
+                        if normalized_status not in {
+                            "true", "false", "1", "0", "yes", "no"
+                        }:
+                            raise ValidationError(
+                                _("Row %(row)s: status must be true or false.")
+                                % {"row": row_number}
+                            )
+                        instance.status = normalized_status in {"true", "1", "yes"}
+                    elif raw_status in (0, 1, False, True):
+                        instance.status = bool(raw_status)
+                    else:
+                        raise ValidationError(
+                            _("Row %(row)s: status must be true or false.")
+                            % {"row": row_number}
+                        )
+
+                instance.full_clean()
+                instance.save()
+                if is_new:
+                    created += 1
+                else:
+                    updated += 1
+
+        return created, updated
+
+    def import_from_excel(self, request):
+        form = DirectoryImportForm(request.POST or None, request.FILES or None)
+
+        if request.method == "POST" and form.is_valid():
+            try:
+                headers, rows = DirectoryImportService.read_workbook(
+                    form.cleaned_data["file"]
+                )
+                missing = set(self.import_export_fields) - set(headers)
+                if missing:
+                    raise ValidationError(
+                        _("Required columns are missing: %(columns)s.")
+                        % {"columns": ", ".join(sorted(missing))}
+                    )
+                if not rows:
+                    raise ValidationError(_("The Excel file contains no data rows."))
+
+                created, updated = self._import_rows(rows)
+                messages.success(
+                    request,
+                    _(
+                        "Import completed. Created: %(created)s; "
+                        "updated: %(updated)s."
+                    )
+                    % {"created": created, "updated": updated},
+                )
+                return redirect(
+                    reverse(
+                        f"admin:{self.model._meta.app_label}_"
+                        f"{self.model._meta.model_name}_changelist"
+                    )
+                )
+
+            except ValidationError as exc:
+                form.add_error(
+                    "file",
+                    "; ".join(str(message) for message in exc.messages),
+                )
+            except (BadZipFile, InvalidFileException, OSError):
+                form.add_error(
+                    "file",
+                    _("The uploaded file is not a valid Excel workbook."),
+                )
+
+        context = {
+            **self.admin_site.each_context(request),
+            "title": _("Import %(model)s from Excel")
+            % {"model": self.model._meta.verbose_name},
+            "opts": self.model._meta,
+            "form": form,
+        }
+        return render(request, "admin/common/directory/import_form.html", context)
 
 
 @admin.register(ProductNameRule)
@@ -497,7 +705,7 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         "product",
         "characteristic",
         "display_value",
-        "unit",
+        "display_unit",
         "status",
     )
     list_filter = ("status", "value_type", "characteristic")
@@ -530,6 +738,11 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
             return obj.value_boolean
         return "—"
 
+    @admin.display(description=_("Unit"), ordering="unit")
+    def display_unit(self, obj):
+        unit = obj.unit or obj.characteristic.chr_unit
+        return unit.unt_name if unit else "—"
+
     def export_to_excel(self, request):
         workbook = Workbook()
         worksheet = workbook.active
@@ -545,9 +758,11 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
             worksheet.append((
                 obj.pk,
                 obj.phr_code,
-                obj.product.prd_code,
+                obj.product.prd_article,
                 obj.characteristic.chr_code,
-                obj.unit.unt_code if obj.unit_id else None,
+                (obj.unit or obj.characteristic.chr_unit).unt_code
+                if (obj.unit or obj.characteristic.chr_unit)
+                else None,
                 self._export_value(obj),
                 obj.status,
             ))
@@ -600,12 +815,16 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         values = row["values"]
                         row_number = row["row_number"]
 
-                        product_code = str(values.get("product_value") or "").strip()
-                        product = Product.objects.filter(prd_code=product_code).first()
+                        product_article = str(
+                            values.get("product_value") or ""
+                        ).strip()
+                        product = Product.objects.filter(
+                            prd_article=product_article
+                        ).first()
                         if product is None:
                             raise ValidationError(
-                                _("Row %(row)s: product code '%(code)s' was not found.")
-                                % {"row": row_number, "code": product_code}
+                                _("Row %(row)s: product article '%(article)s' was not found.")
+                                % {"row": row_number, "article": product_article}
                             )
 
                         characteristic_code = str(

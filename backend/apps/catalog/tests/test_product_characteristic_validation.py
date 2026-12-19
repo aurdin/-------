@@ -7,6 +7,11 @@ from apps.catalog.models import ProductCharacteristic, ProductNameRuleComponent
 
 
 class ProductCharacteristicValidationTests(SimpleTestCase):
+    def test_product_foreign_key_targets_article(self):
+        product_field = ProductCharacteristic._meta.get_field("product")
+
+        self.assertEqual(product_field.target_field.name, "prd_article")
+
     @patch("django.db.models.Model.save")
     def test_save_runs_validation_before_persisting(self, model_save):
         characteristic = ProductCharacteristic()

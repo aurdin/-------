@@ -45,13 +45,18 @@ class CharacteristicValueChoiceField(forms.ModelChoiceField):
         return obj.cv_value
 
 
+class CharacteristicUnitChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.unt_name
+
+
 class ProductCharacteristicAdminForm(forms.ModelForm):
     value = CharacteristicValueChoiceField(
         queryset=CharacteristicValue.objects.none(),
         label=_("Value"),
         required=True,
     )
-    unit = forms.ModelChoiceField(
+    unit = CharacteristicUnitChoiceField(
         queryset=Unit.objects.none(),
         label=_("Unit"),
         required=False,
@@ -66,7 +71,7 @@ class ProductCharacteristicAdminForm(forms.ModelForm):
         values = CharacteristicValue.objects.all().order_by(
             "cv_characteristic_id", "cv_value", "id"
         )
-        units = Unit.objects.all().order_by("unt_name")
+        units = Unit.objects.filter(unt_status=True).order_by("unt_name")
         self.fields["unit"].queryset = units
         characteristic_field = self.fields["characteristic"]
         unit_ids = dict(

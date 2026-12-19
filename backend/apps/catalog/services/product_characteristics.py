@@ -17,22 +17,25 @@ class ProductCharacteristicsService:
         ).order_by("id")
 
         for item in characteristics:
+            characteristic = item.characteristic
+            if not characteristic.chr_status:
+                continue
+
+            description = ProductNameService.translated(
+                characteristic, "chr_description", language
+            )
+            if not description:
+                continue
+
             name = ProductNameService.translated(
-                item.characteristic, "chr_name", language
+                characteristic, "chr_name", language
             )
             value = ProductNameService.characteristic_values_for_item(item, language)
             if not value:
                 continue
 
-            description = ProductNameService.translated(
-                item.characteristic, "chr_description", language
-            )
-            parts = [part for part in (name, value) if part]
-            line = ", ".join(parts)
-            if description:
-                line = f"{line} — {description}" if line else description
-            if line:
-                lines.append(line)
+            base = " ".join(part for part in (name, value) if part)
+            lines.append(f"{base} - {description}" if base else description)
 
         return "\n".join(lines)
 

@@ -339,7 +339,7 @@ class Product(models.Model):
     def __str__(self):
         return self.prd_article
 
-
+# Фотографии продуктов
 class ProductImage(models.Model):
     product = models.ForeignKey(
         Product,
@@ -572,7 +572,10 @@ class ProductCharacteristic(models.Model):
         null=True, blank=True,
     )
     product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name="characteristics"
+        Product,
+        to_field="prd_article",
+        on_delete=models.CASCADE,
+        related_name="characteristics",
     )
     characteristic = models.ForeignKey(
         Characteristic,
@@ -659,6 +662,8 @@ class ProductCharacteristic(models.Model):
     def save(self, *args, **kwargs):
         if self.characteristic_id:
             self.value_type = self.characteristic.chr_value_type
+            if self.unit_id is None:
+                self.unit = self.characteristic.chr_unit
         if not self.phr_code:
             self.phr_code = generate_code(type(self), "phr_code")
         self.full_clean()
