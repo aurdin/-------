@@ -504,3 +504,121 @@ class OrderDiscountTier(models.Model):
             f"{self.min_order_amount} UAH {upper}: "
             f"{self.discount_percent}%"
         )
+
+
+class Currency(models.Model):
+    code = models.CharField(max_length=10, unique=True)
+    name = models.CharField(max_length=100)
+    symbol = models.CharField(max_length=10, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "prices_currency"
+        ordering = ("code",)
+
+    def __str__(self):
+        return self.code
+
+
+class Price(models.Model):
+    product = models.ForeignKey(
+        "catalog.Product",
+        on_delete=models.CASCADE,
+        related_name="legacy_prices",
+    )
+    currency = models.ForeignKey(
+        Currency,
+        on_delete=models.PROTECT,
+        related_name="legacy_prices",
+    )
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    valid_from = models.DateTimeField()
+    valid_to = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "prices_price"
+        ordering = ("-valid_from", "-pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=0),
+                name="ck_legacy_price_amount_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(valid_to__isnull=True)
+                    | models.Q(valid_to__gte=models.F("valid_from"))
+                ),
+                name="ck_legacy_price_valid_period",
+            ),
+        )
+
+
+class ExchangeRate(models.Model):
+    base_currency = models.ForeignKey(
+        Currency,
+        on_delete=models.PROTECT,
+        related_name="exchange_rates_as_base",
+    )
+    quote_currency = models.ForeignKey(
+        Currency,
+        on_delete=models.PROTECT,
+        related_name="exchange_rates_as_quote",
+    )
+    rate = models.DecimalField(max_digits=18, decimal_places=8)
+    valid_from = models.DateTimeField()
+    valid_to = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "prices_exchange_rate"
+        ordering = ("-valid_from", "-pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(rate__gt=0),
+                name="ck_exchange_rate_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(valid_to__isnull=True)
+                    | models.Q(valid_to__gte=models.F("valid_from"))
+                ),
+                name="ck_exchange_rate_valid_period",
+            ),
+        )
+
+
+class Discount(models.Model):
+    DISCOUNT_TYPE_PERCENT = "percent"
+    DISCOUNT_TYPE_FIXED = "fixed"
+    DISCOUNT_TYPE_CHOICES = (
+        (DISCOUNT_TYPE_PERCENT, "Percent"),
+        (DISCOUNT_TYPE_FIXED, "Fixed"),
+    )
+
+    product = models.ForeignKey(
+        "catalog.Product",
+        on_delete=models.CASCADE,
+        related_name="legacy_discounts",
+    )
+    type = models.CharField(max_length=10, choices=DISCOUNT_TYPE_CHOICES)
+    value = models.DecimalField(max_digits=12, decimal_places=2)
+    valid_from = models.DateTimeField()
+    valid_to = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "prices_discount"
+        ordering = ("-valid_from", "-pk")
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(value__gte=0),
+                name="ck_legacy_discount_value_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(valid_to__isnull=True)
+                    | models.Q(valid_to__gte=models.F("valid_from"))
+                ),
+                name="ck_legacy_discount_valid_period",
+            ),
+        )

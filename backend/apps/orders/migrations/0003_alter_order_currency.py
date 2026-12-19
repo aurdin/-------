@@ -8,7 +8,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('orders', '0002_order_currency'),
-        ('prices', '0008_discount'),
+        ('prices', '0015_restore_legacy_pricing_models'),
     ]
 
     operations = [

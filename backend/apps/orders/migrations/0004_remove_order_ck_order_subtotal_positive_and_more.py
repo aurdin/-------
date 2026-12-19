@@ -8,9 +8,9 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('catalog', '0009_color_alter_product_color_seriescolor_typecolor'),
+        ('catalog', '0009_alter_product_options_and_more'),
         ('orders', '0003_alter_order_currency'),
-        ('prices', '0010_orderdiscount'),
+        ('prices', '0015_restore_legacy_pricing_models'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

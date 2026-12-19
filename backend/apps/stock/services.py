@@ -80,8 +80,7 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
+        quantity = StockService._validate_positive(quantity)
 
         stock = Stock.objects.select_for_update().get(pk=stock_id)
 
@@ -140,8 +139,7 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
+        quantity = StockService._validate_positive(quantity)
 
         stock = Stock.objects.select_for_update().get(pk=stock_id)
 
@@ -171,8 +169,7 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
+        quantity = StockService._validate_positive(quantity)
 
         stock = Stock.objects.select_for_update().get(pk=stock_id)
 
@@ -204,6 +201,8 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
+        quantity = Decimal(quantity)
+
         if quantity == 0:
             raise ValueError("Quantity must not be zero.")
 
@@ -238,8 +237,7 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
+        quantity = StockService._validate_positive(quantity)
 
         stock = Stock.objects.select_for_update().get(pk=stock_id)
 
@@ -262,8 +260,7 @@ class StockService:
         stock_id: int,
         quantity: Decimal,
     ) -> Stock:
-        if quantity <= 0:
-            raise ValueError("Quantity must be greater than zero.")
+        quantity = StockService._validate_positive(quantity)
 
         stock = Stock.objects.select_for_update().get(pk=stock_id)
 

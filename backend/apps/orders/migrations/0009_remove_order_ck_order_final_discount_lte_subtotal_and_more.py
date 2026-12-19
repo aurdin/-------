@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ('orders', '0008_remove_order_ck_order_final_discount_lte_subtotal_and_more'),
-        ('prices', '0011_exchangerate'),
+        ('prices', '0015_restore_legacy_pricing_models'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

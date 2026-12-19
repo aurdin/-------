@@ -64,13 +64,13 @@ def _catalog_article_keys(article_keys):
         return None
 
     try:
-        product_model._meta.get_field("article")
+        product_model._meta.get_field("prd_article")
     except FieldDoesNotExist:
         return None
 
     return set(
         product_model.objects.annotate(
-            _article_key=Upper(Trim("article", output_field=CharField()))
+            _article_key=Upper(Trim("prd_article", output_field=CharField()))
         )
         .filter(_article_key__in=article_keys)
         .values_list("_article_key", flat=True)

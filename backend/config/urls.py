@@ -9,6 +9,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("i18n/", include("django.conf.urls.i18n")),
     path("api/prices/", include("apps.prices.urls")),
+    path("api/", include("apps.cart.urls")),
+    path("api/", include("apps.orders.urls")),
     path("api/", include("apps.catalog.urls")),
 ]
 

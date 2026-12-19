@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv(
     "DJANGO_SECRET_KEY",
-    "django-insecure-development-only",
+    "django-insecure-development-only-12ab34cd56ef78gh90ij12kl34mn56op78qr90st12uv34wx",
 )
 
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
@@ -22,6 +22,13 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+
+SECURE_SSL_REDIRECT = os.getenv("DJANGO_SECURE_SSL_REDIRECT", "False").lower() == "true"
+SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "False").lower() == "true"
+SECURE_HSTS_PRELOAD = os.getenv("DJANGO_SECURE_HSTS_PRELOAD", "False").lower() == "true"
+SESSION_COOKIE_SECURE = os.getenv("DJANGO_SESSION_COOKIE_SECURE", "False").lower() == "true"
+CSRF_COOKIE_SECURE = os.getenv("DJANGO_CSRF_COOKIE_SECURE", "False").lower() == "true"
 
 
 # APPLICATIONS
@@ -38,6 +45,8 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.prices",
     "apps.accounts",
+    "apps.cart",
+    "apps.orders",
     "corsheaders",
     "apps.directory.common",
     "apps.directory.relations",

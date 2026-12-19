@@ -70,7 +70,7 @@ class CheckoutCalculationTest(TestCase):
         item = OrderItem.objects.create(
             order=order,
             product=self.product,
-            article=self.product.article,
+            article=self.product.prd_article,
             product_name="Тестовая вилка",
             quantity=2,
             unit_price=Decimal("1000.00"),

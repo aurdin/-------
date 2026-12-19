@@ -54,7 +54,7 @@ def create_order_from_cart(
 
         if calculated is None:
             raise ValueError(
-                f"No current price for product {cart_item.product.article}."
+                f"No current price for product {cart_item.product.prd_article}."
             )
 
         unit_price = calculated["final_price"]
@@ -159,7 +159,7 @@ def create_order_from_cart(
         OrderItem.objects.create(
             order=order,
             product=cart_item.product,
-            article=cart_item.product.article,
+            article=cart_item.product.prd_article,
             product_name=ProductNameService.build(cart_item.product),
             quantity=cart_item.quantity,
             unit_price=calculated["unit_price"],
@@ -220,13 +220,15 @@ def change_order_status(order, new_status):
     return order
 
 
+@transaction.atomic
 def generate_order_number():
     today = timezone.now().strftime("%Y%m%d")
 
-    sequence, _ = OrderNumberSequence.objects.select_for_update().get_or_create(
+    OrderNumberSequence.objects.get_or_create(
         pk=1,
         defaults={"value": 0},
     )
+    sequence = OrderNumberSequence.objects.select_for_update().get(pk=1)
 
     sequence.value += 1
     sequence.save(update_fields=("value",))

@@ -339,6 +339,10 @@ class Product(models.Model):
     def __str__(self):
         return self.prd_article
 
+    @property
+    def article(self):
+        return self.prd_article
+
 # Фотографии продуктов
 class ProductImage(models.Model):
     product = models.ForeignKey(

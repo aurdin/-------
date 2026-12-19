@@ -88,7 +88,7 @@ class CheckoutServiceTests(TestCase):
         item = order.items.get()
 
         self.assertEqual(item.product, self.product)
-        self.assertEqual(item.article, self.product.article)
+        self.assertEqual(item.article, self.product.prd_article)
         self.assertEqual(
             item.product_name,
             ProductNameService.build(self.product),
@@ -550,4 +550,4 @@ class CheckoutServiceTests(TestCase):
                 currency=self.currency,
                 order_data=order_data,
                 at=at,
-            )       
+            )

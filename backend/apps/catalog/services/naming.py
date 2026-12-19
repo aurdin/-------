@@ -126,7 +126,11 @@ class ProductNameService:
         elif item.value_type == "number" and item.value_number is not None:
             value = format(Decimal(item.value_number).normalize(), "f")
         elif item.value_type == "boolean" and item.value_boolean is not None:
-            value = {"en": "Yes", "ru": "Да", "uk": "Так" if item.value_boolean else "Ні"}[language]
+            value = {
+                "en": "Yes" if item.value_boolean else "No",
+                "ru": "Да" if item.value_boolean else "Нет",
+                "uk": "Так" if item.value_boolean else "Ні",
+            }[language]
         elif item.value_type == "reference" and item.value_reference_id:
             value = cls.translated(item.value_reference, "cv_value", language)
         else:

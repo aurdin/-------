@@ -1,11 +1,18 @@
 from django.utils.dateparse import parse_date
 from rest_framework import status
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.prices.models import Prices
 from apps.prices.services import normalize_article, select_base_price
+
+
+class PricePagination(PageNumberPagination):
+    page_size = 50
+    page_size_query_param = "page_size"
+    max_page_size = 500
 
 
 def serialize_price(price):
@@ -37,7 +44,10 @@ class PriceListView(APIView):
                 )
             prices = prices.filter(article_key=article_key)
 
-        return Response({"results": [serialize_price(item) for item in prices]})
+        paginator = PricePagination()
+        page = paginator.paginate_queryset(prices, request)
+        results = [serialize_price(item) for item in page]
+        return paginator.get_paginated_response(results)
 
 
 class CurrentPriceView(APIView):
@@ -89,4 +99,7 @@ class PriceHistoryView(APIView):
             )
 
         prices = Prices.objects.filter(article_key=article_key)
-        return Response({"results": [serialize_price(item) for item in prices]})
+        paginator = PricePagination()
+        page = paginator.paginate_queryset(prices, request)
+        results = [serialize_price(item) for item in page]
+        return paginator.get_paginated_response(results)
