@@ -3,8 +3,9 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from apps.catalog.services.codes import generate_code
 from apps.catalog.services.product_name import ProductNameService
-from apps.orders.models import Order, OrderItem, OrderStatus, OrderNumberSequence
+from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.prices.services import (
     calculate_final_price,
     convert_amount,
@@ -113,11 +114,16 @@ def create_order_from_cart(
 
     total = (subtotal - order_discount - promotion_discount).quantize(Decimal("0.01"))
 
+    order_code = generate_code(Order, "ord_code")
     order = Order.objects.create(
+        ord_code=order_code,
         customer=customer,
         currency=currency,
         exchange_rate=(exchange_rate.rate if exchange_rate is not None else None),
-        number=generate_order_number(),
+        number=Order.number_from_business_code(
+            order_code,
+            order_date=timezone.localdate(at),
+        ),
         status=OrderStatus.NEW,
         customer_name=order_data["customer_name"],
         customer_phone=order_data["customer_phone"],
@@ -218,20 +224,3 @@ def change_order_status(order, new_status):
     )
 
     return order
-
-
-@transaction.atomic
-def generate_order_number():
-    today = timezone.now().strftime("%Y%m%d")
-
-    OrderNumberSequence.objects.get_or_create(
-        pk=1,
-        defaults={"value": 0},
-    )
-    sequence = OrderNumberSequence.objects.select_for_update().get(pk=1)
-
-    sequence.value += 1
-    sequence.save(update_fields=("value",))
-
-    return f"SMEL-{today}-{sequence.value:06d}"
-

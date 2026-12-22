@@ -1,55 +1,43 @@
-from datetime import datetime, timezone
+from datetime import date
 from unittest.mock import patch
 
 from django.test import TestCase
 
-from apps.orders.services import generate_order_number
-from apps.orders.models import OrderNumberSequence
+from apps.orders.models import Order
 
 
 class OrderNumberServiceTests(TestCase):
-    @patch("apps.orders.services.timezone.now")
-    def test_generates_first_order_number(self, mock_now):
-        mock_now.return_value = datetime(2026, 9, 25, 14, 30, 0, tzinfo=timezone.utc)
-
-        number = generate_order_number()
-
-        self.assertEqual(number, "SMEL-20260925-000001")
-
-    @patch("apps.orders.services.timezone.now")
-    def test_sequence_is_global(self, mock_now):
-        mock_now.return_value = datetime(2026, 9, 25, 14, 30, 0, tzinfo=timezone.utc)
-
-        first = generate_order_number()
-        second = generate_order_number()
-
-        self.assertEqual(first, "SMEL-20260925-000001")
-        self.assertEqual(second, "SMEL-20260925-000002")
-
-    @patch("apps.orders.services.timezone.now")
-    def test_sequence_does_not_reset_on_new_day(self, mock_now):
-        mock_now.return_value = datetime(2026, 9, 25, 23, 59, 0, tzinfo=timezone.utc)
-        first = generate_order_number()
-
-        mock_now.return_value = datetime(2026, 9, 26, 0, 1, 0, tzinfo=timezone.utc)
-        second = generate_order_number()
-
-        self.assertEqual(first, "SMEL-20260925-000001")
-        self.assertEqual(second, "SMEL-20260926-000002")
-    
-    @patch("apps.orders.services.timezone.now")
-    def test_sequence_exceeds_six_digits(self, mock_now):
-        mock_now.return_value = datetime(
-            2026, 9, 25, 14, 30, 0, tzinfo=timezone.utc
+    def test_number_uses_business_code_counter(self):
+        self.assertEqual(
+            Order.number_from_business_code(
+                "ord-000001",
+                order_date=date(2026, 12, 22),
+            ),
+            "SmEl-20261222-000001",
         )
 
-        OrderNumberSequence.objects.create(
-            pk=1,
-            value=999999,
+    def test_number_preserves_counters_longer_than_six_digits(self):
+        self.assertEqual(
+            Order.number_from_business_code(
+                "ord-1000000",
+                order_date=date(2026, 12, 22),
+            ),
+            "SmEl-20261222-1000000",
         )
 
-        number = generate_order_number()
+    @patch("apps.catalog.services.codes.generate_code", return_value="ord-000007")
+    @patch("django.db.models.Model.save", return_value=None)
+    @patch("apps.orders.models.timezone.localdate", return_value=date(2026, 12, 22))
+    def test_order_save_derives_number_from_business_code(
+        self,
+        _localdate,
+        _save,
+        generate_code,
+    ):
+        order = Order(number="")
 
-        self.assertEqual(number, "SMEL-20260925-1000000")
+        order.save()
 
-
+        self.assertEqual(order.ord_code, "ord-000007")
+        self.assertEqual(order.number, "SmEl-20261222-000007")
+        generate_code.assert_called_once_with(Order, "ord_code")

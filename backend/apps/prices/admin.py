@@ -21,7 +21,7 @@ from modeltranslation.admin import TranslationAdmin  # type: ignore
 
 from apps.prices.forms import PriceImportConfirmForm, PriceImportForm
 from apps.prices.import_service import WorkbookImportError, analyze_import_file
-from apps.prices.models import Prices, Promotion, PromotionTarget, OrderDiscountSchedule, OrderDiscountTier
+from apps.prices.models import Prices, Promotion, PromotionTarget, OrderDiscountSchedule, OrderDiscountTier, Currency
 from apps.directory.services.export_admin import DirectoryExportAdminMixin
 
 
@@ -496,3 +496,19 @@ class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "updated_at",
     )
     inlines = (OrderDiscountTierInline,)
+
+@admin.register(Currency)
+class CurrencyAdmin(TranslationAdmin):
+    list_display = ("cur_code", "code", "name", "symbol", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("cur_code", "code", "name", "symbol")
+    readonly_fields = ("cur_code",)
+    fields = (
+        "cur_code",
+        "code",
+        "name_ru",
+        "name_uk",
+        "name_en",
+        "symbol",
+        "is_active",
+    )

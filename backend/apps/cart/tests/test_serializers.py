@@ -62,6 +62,10 @@ class CartSerializerTests(TestCase):
         serializer = CartItemSerializer(self.item)
 
         self.assertEqual(
+            serializer.data["cartitem_code"],
+            self.item.cartitem_code,
+        )
+        self.assertEqual(
             serializer.data["product"]["id"],
             self.product.id,
         )
@@ -80,6 +84,10 @@ class CartSerializerTests(TestCase):
         self.assertEqual(
             serializer.data["id"],
             self.cart.id,
+        )
+        self.assertEqual(
+            serializer.data["cart_code"],
+            self.cart.cart_code,
         )
         self.assertEqual(
             len(serializer.data["items"]),
@@ -147,4 +155,3 @@ class CartSerializerTests(TestCase):
         self.assertNotIn("customer", serializer.validated_data)
         self.assertNotIn("session_key", serializer.validated_data)
         self.assertNotIn("status", serializer.validated_data)
-

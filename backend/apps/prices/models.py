@@ -1,3 +1,11 @@
+# Спсок таблиц приложения "Цены" (backend/apps/prices/models.py):
+    # Prises (prices_prices) - Цены товаров
+    # Promotion (prices_promotion) - Акции
+    # PromotionTarget (prices_promotion_target) - Целевые объекты акций
+    # OrderDiscountSchedule (prices_order_discount_schedule) - Наборы постоянных и срочных скидок от суммы заказа
+    # OrderDiscountTier (prices_order_discount_tier) - Ступени скидок в зависимости от суммы заказа
+    # Currency (prices_currency) - Валюты
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Trim, Upper
@@ -6,6 +14,12 @@ from django.utils.translation import gettext_lazy as _
 
 # Цены товаров в базе данных. Каждая запись содержит артикул товара, цену, статус, даты действия и информацию о создании и обновлении записи.
 class Prices(models.Model):
+    prs_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     article = models.CharField(max_length=255, verbose_name=_("Article")) # Артикул товара
     article_key = models.GeneratedField(
         expression=Upper(Trim("article")),
@@ -74,6 +88,9 @@ class Prices(models.Model):
             )
 
     def save(self, *args, **kwargs):
+        if not self.prs_code:
+            from apps.catalog.services.codes import generate_code
+            self.prs_code = generate_code(type(self), "prs_code")
         if self.pk:
             original = type(self)._base_manager.filter(pk=self.pk).values(
                 "article", "amount", "valid_from", "valid_to"
@@ -90,11 +107,7 @@ class Prices(models.Model):
     def __str__(self):
         return f"{self.article} — {self.amount} UAH"
 
-
-
-
-
-
+# Акции в базе данных. Каждая запись содержит код, название, описание, процент скидки, статус, информацию о применении других скидок, даты действия и информацию о создании и обновлении записи.
 class Promotion(models.Model):
     prm_code = models.CharField(
         _("Code"),
@@ -187,8 +200,14 @@ class Promotion(models.Model):
     def __str__(self):
         return self.name
 
-
+# Целевые объекты акций в базе данных. Каждая запись содержит ссылку на акцию, артикул товара, категорию, группу, тип или цвет, и информацию о создании и обновлении записи.
 class PromotionTarget(models.Model):
+    pmt_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     promotion = models.ForeignKey(
         Promotion,
         on_delete=models.CASCADE,
@@ -332,6 +351,9 @@ class PromotionTarget(models.Model):
             )
 
     def save(self, *args, **kwargs):
+        if not self.pmt_code:
+            from apps.catalog.services.codes import generate_code
+            self.pmt_code = generate_code(type(self), "pmt_code")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -339,7 +361,7 @@ class PromotionTarget(models.Model):
         target = self.article or self.category or self.group or self.type or self.color
         return f"{self.promotion}: {target}"
 
-
+# Наборы постоянных и срочных скидок от суммы заказа в базе данных. Каждая запись содержит код, название, описание, статус, информацию о применении других скидок, даты действия и информацию о создании и обновлении записи.
 class OrderDiscountSchedule(models.Model):
     ods_code = models.CharField(
         _("Code"),
@@ -401,8 +423,14 @@ class OrderDiscountSchedule(models.Model):
     def __str__(self):
         return self.name
 
-
+# Ступени скидок в зависимости от суммы заказа в базе данных. Каждая запись содержит ссылку на набор скидок, минимальную сумму заказа, максимальную сумму заказа (исключительно), процент скидки и информацию о создании и обновлении записи.
 class OrderDiscountTier(models.Model):
+    odt_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     schedule = models.ForeignKey(
         OrderDiscountSchedule,
         on_delete=models.CASCADE,
@@ -491,6 +519,9 @@ class OrderDiscountTier(models.Model):
                 )
 
     def save(self, *args, **kwargs):
+        if not self.odt_code:
+            from apps.catalog.services.codes import generate_code
+            self.odt_code = generate_code(type(self), "odt_code")
         self.full_clean()
         return super().save(*args, **kwargs)
 
@@ -505,22 +536,42 @@ class OrderDiscountTier(models.Model):
             f"{self.discount_percent}%"
         )
 
-
+# Валюты в базе данных. Каждая запись содержит код, название, символ, статус активности.
 class Currency(models.Model):
-    code = models.CharField(max_length=10, unique=True)
-    name = models.CharField(max_length=100)
-    symbol = models.CharField(max_length=10, blank=True)
-    is_active = models.BooleanField(default=True)
+    cur_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
+    code = models.CharField(max_length=10, unique=True, verbose_name=_("Code"))
+    name = models.CharField(max_length=100, verbose_name=_("Name"))
+    symbol = models.CharField(max_length=10, blank=True, verbose_name=_("Symbol"))
+    is_active = models.BooleanField(default=True, verbose_name=_("Active"))
 
     class Meta:
         db_table = "prices_currency"
         ordering = ("code",)
+        verbose_name = _("Currency")
+        verbose_name_plural = _("Currencies")
 
     def __str__(self):
         return self.code
 
+    def save(self, *args, **kwargs):
+        if not self.cur_code:
+            from apps.catalog.services.codes import generate_code
+            self.cur_code = generate_code(type(self), "cur_code")
+        return super().save(*args, **kwargs)
+
 
 class Price(models.Model):
+    prc_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     product = models.ForeignKey(
         "catalog.Product",
         on_delete=models.CASCADE,
@@ -553,8 +604,20 @@ class Price(models.Model):
             ),
         )
 
+    def save(self, *args, **kwargs):
+        if not self.prc_code:
+            from apps.catalog.services.codes import generate_code
+            self.prc_code = generate_code(type(self), "prc_code")
+        return super().save(*args, **kwargs)
+
 
 class ExchangeRate(models.Model):
+    exr_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     base_currency = models.ForeignKey(
         Currency,
         on_delete=models.PROTECT,
@@ -586,8 +649,20 @@ class ExchangeRate(models.Model):
             ),
         )
 
+    def save(self, *args, **kwargs):
+        if not self.exr_code:
+            from apps.catalog.services.codes import generate_code
+            self.exr_code = generate_code(type(self), "exr_code")
+        return super().save(*args, **kwargs)
+
 
 class Discount(models.Model):
+    dsc_code = models.CharField(
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
     DISCOUNT_TYPE_PERCENT = "percent"
     DISCOUNT_TYPE_FIXED = "fixed"
     DISCOUNT_TYPE_CHOICES = (
@@ -622,3 +697,9 @@ class Discount(models.Model):
                 name="ck_legacy_discount_valid_period",
             ),
         )
+
+    def save(self, *args, **kwargs):
+        if not self.dsc_code:
+            from apps.catalog.services.codes import generate_code
+            self.dsc_code = generate_code(type(self), "dsc_code")
+        return super().save(*args, **kwargs)

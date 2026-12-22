@@ -29,6 +29,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         model = CartItem
         fields = (
             "id",
+            "cartitem_code",
             "product",
             "product_id",
             "quantity",
@@ -37,6 +38,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         )
         read_only_fields = (
             "id",
+            "cartitem_code",
             "product",
             "created_at",
             "updated_at",
@@ -58,6 +60,7 @@ class CartSerializer(serializers.ModelSerializer):
         model = Cart
         fields = (
             "id",
+            "cart_code",
             "status",
             "items",
             "created_at",
@@ -65,9 +68,9 @@ class CartSerializer(serializers.ModelSerializer):
         )
         read_only_fields = (
             "id",
+            "cart_code",
             "status",
             "items",
             "created_at",
             "updated_at",
         )
-

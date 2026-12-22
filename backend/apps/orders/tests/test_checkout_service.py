@@ -76,7 +76,8 @@ class CheckoutServiceTests(TestCase):
         
         self.assertEqual(
             order.number,
-            "SMEL-" + timezone.now().strftime("%Y%m%d") + "-000001",
+            f"SmEl-{timezone.localdate(at):%Y%m%d}-"
+            f"{order.ord_code.rsplit('-', 1)[-1]}",
         )
 
         self.assertEqual(order.subtotal, Decimal("200.00"))

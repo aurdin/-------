@@ -76,6 +76,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = (
             "id",
+            "ord_code",
             "number",
             "status",
             "currency",

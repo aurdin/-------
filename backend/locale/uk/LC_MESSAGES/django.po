@@ -1349,3 +1349,237 @@ msgstr "Таблицю %(table)s очищено."
 
 msgid "Note"
 msgstr "Примітка"
+
+msgid "Active"
+msgstr "Активна"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "Currencies"
+msgstr "Валюти"
+
+msgid "Cart"
+msgstr "Кошик"
+
+msgid "Carts"
+msgstr "Кошики"
+
+msgid "Cart item"
+msgstr "Позиція кошика"
+
+msgid "Cart items"
+msgstr "Позиції кошика"
+
+msgid "Customer"
+msgstr "Покупець"
+
+msgid "Session key"
+msgstr "Ключ сеансу"
+
+msgid "Free"
+msgstr "Вільна"
+
+msgid "Busy"
+msgstr "Зайнята"
+
+msgid "Quantity"
+msgstr "Кількість"
+
+msgid "Cart #%(id)s — customer %(customer_id)s"
+msgstr "Кошик №%(id)s — покупець %(customer_id)s"
+
+msgid "Cart #%(id)s — session %(session_key)s"
+msgstr "Кошик №%(id)s — сеанс %(session_key)s"
+
+msgid "Cart #%(id)s — free"
+msgstr "Кошик №%(id)s — вільний"
+
+msgid "Cart #%(cart_id)s — Product #%(product_id)s × %(quantity)s"
+msgstr "Кошик №%(cart_id)s — товар №%(product_id)s × %(quantity)s"
+
+msgid "New"
+msgstr "Нове"
+
+msgid "Confirmed"
+msgstr "Підтверджено"
+
+msgid "Processing"
+msgstr "В обробці"
+
+msgid "Completed"
+msgstr "Завершено"
+
+msgid "Cancelled"
+msgstr "Скасовано"
+
+msgid "Order number sequence"
+msgstr "Послідовність номерів замовлень"
+
+msgid "Order number sequences"
+msgstr "Послідовності номерів замовлень"
+
+msgid "Last order number"
+msgstr "Останній номер замовлення"
+
+msgid "Order"
+msgstr "Замовлення"
+
+msgid "Orders"
+msgstr "Замовлення"
+
+msgid "Order item"
+msgstr "Позиція замовлення"
+
+msgid "Order items"
+msgstr "Позиції замовлення"
+
+msgid "Exchange rate"
+msgstr "Курс валюти"
+
+msgid "Order number"
+msgstr "Номер замовлення"
+
+msgid "Customer name"
+msgstr "Ім'я покупця"
+
+msgid "Customer phone"
+msgstr "Телефон покупця"
+
+msgid "Delivery first name"
+msgstr "Ім'я отримувача"
+
+msgid "Delivery last name"
+msgstr "Прізвище отримувача"
+
+msgid "Delivery middle name"
+msgstr "По батькові отримувача"
+
+msgid "Delivery phone"
+msgstr "Телефон отримувача"
+
+msgid "Delivery country"
+msgstr "Країна доставки"
+
+msgid "Delivery region"
+msgstr "Область доставки"
+
+msgid "Delivery city"
+msgstr "Місто доставки"
+
+msgid "Delivery postal code"
+msgstr "Поштовий індекс"
+
+msgid "Delivery address"
+msgstr "Адреса доставки"
+
+msgid "Delivery apartment"
+msgstr "Квартира"
+
+msgid "Subtotal"
+msgstr "Сума до знижок"
+
+msgid "Product discount total"
+msgstr "Сума знижок на товари"
+
+msgid "Order discount"
+msgstr "Знижка на замовлення"
+
+msgid "Promotion discount"
+msgstr "Знижка за акцією"
+
+msgid "Total"
+msgstr "Разом"
+
+msgid "Product name"
+msgstr "Назва товару"
+
+msgid "Unit price"
+msgstr "Ціна за одиницю"
+
+msgid "Order %(number)s"
+msgstr "Замовлення №%(number)s"
+
+msgid "Order %(number)s — %(product)s × %(quantity)s"
+msgstr "Замовлення №%(number)s — %(product)s × %(quantity)s"
+
+msgid "Business code"
+msgstr "Бізнес-код"
+
+msgid "Confirm selected orders"
+msgstr "Підтвердити вибрані замовлення"
+
+msgid "Cancel selected orders"
+msgstr "Скасувати вибрані замовлення"
+
+msgid "Mark selected orders as paid"
+msgstr "Позначити вибрані замовлення як оплачені"
+
+msgid "Mark selected orders as received by customer"
+msgstr "Позначити вибрані замовлення як отримані клієнтом"
+
+msgid "Updated status for %(count)s order(s)."
+msgstr "Статус оновлено для замовлень: %(count)s."
+
+msgid "Could not update: %(orders)s"
+msgstr "Не вдалося оновити: %(orders)s"
+
+msgid "Registered customer"
+msgstr "Зареєстрований клієнт"
+
+msgid "Registered customers"
+msgstr "Зареєстровані клієнти"
+
+msgid "Accounts"
+msgstr "Облікові записи"
+
+msgid "Email"
+msgstr "Електронна пошта"
+
+msgid "User"
+msgstr "Користувач"
+
+msgid "First name"
+msgstr "Ім'я"
+
+msgid "Last name"
+msgstr "Прізвище"
+
+msgid "Middle name"
+msgstr "По батькові"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Address title"
+msgstr "Назва адреси"
+
+msgid "Country"
+msgstr "Країна"
+
+msgid "Region"
+msgstr "Область"
+
+msgid "City"
+msgstr "Місто"
+
+msgid "Postal code"
+msgstr "Поштовий індекс"
+
+msgid "Address"
+msgstr "Адреса"
+
+msgid "Apartment"
+msgstr "Квартира"
+
+msgid "Default address"
+msgstr "Адреса за замовчуванням"
+
+msgid "Customer profile #%(id)s — %(username)s"
+msgstr "Профіль клієнта №%(id)s — %(username)s"
+
+msgid "%(title)s — %(username)s"
+msgstr "%(title)s — %(username)s"
+
+msgid "Customer address #%(id)s — %(username)s"
+msgstr "Адреса клієнта №%(id)s — %(username)s"

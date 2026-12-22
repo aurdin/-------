@@ -98,6 +98,7 @@ class OrderSerializerTest(TestCase):
         data = serializer.data
 
         self.assertEqual(data["id"], self.order.id)
+        self.assertEqual(data["ord_code"], self.order.ord_code)
         self.assertEqual(
             data["number"],
             "ORD-SERIALIZER-000001",
@@ -180,4 +181,3 @@ class OrderSerializerTest(TestCase):
             data["items"][1]["product"],
             product_2.id,
         )
-

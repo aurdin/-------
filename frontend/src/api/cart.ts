@@ -7,6 +7,7 @@ export interface CartProduct {
 
 export interface CartItem {
     id: number
+    cartitem_code: string
     product: CartProduct
     product_id?: number
     quantity: number
@@ -16,6 +17,7 @@ export interface CartItem {
 
 export interface Cart {
     id: number
+    cart_code: string
     status: boolean
     items: CartItem[]
     created_at: string
