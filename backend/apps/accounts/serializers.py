@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 
 from .models import CustomerAddress, CustomerProfile
@@ -96,7 +97,14 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("password_confirm")
 
-        return User.objects.create_user(
-            **validated_data,
-        )
+        try:
+            with transaction.atomic():
+                return User.objects.create_user(**validated_data)
+        except IntegrityError as error:
+            username = validated_data.get("username")
+            if username and User.objects.filter(username=username).exists():
+                raise serializers.ValidationError(
+                    {"username": "Пользователь с таким именем уже существует."}
+                ) from error
+            raise
 

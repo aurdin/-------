@@ -16,9 +16,26 @@ from .serializers import (
 )
 
 
+def _get_customer_profile(user):
+    profile, _ = CustomerProfile.objects.get_or_create(user=user)
+    return profile
+
+
+def _get_customer_address(user, address_id):
+    try:
+        return CustomerAddress.objects.get(pk=address_id, user=user)
+    except CustomerAddress.DoesNotExist:
+        return None
+
+
+def _lock_customer(user):
+    type(user)._default_manager.select_for_update().get(pk=user.pk)
+
+
 class RegisterView(APIView):
     permission_classes = [AllowAny]  # noqa: RUF012
 
+    @transaction.atomic
     def post(self, request):
         # Запоминаем гостевую сессию ДО создания пользователя
         # и последующего login().
@@ -122,9 +139,7 @@ class CustomerProfileView(APIView):
     permission_classes = [IsAuthenticated]  # noqa: RUF012
 
     def get(self, request):
-        profile = CustomerProfile.objects.get(
-            user=request.user,
-        )
+        profile = _get_customer_profile(request.user)
 
         return Response(
             CustomerProfileSerializer(profile).data,
@@ -132,9 +147,7 @@ class CustomerProfileView(APIView):
         )
 
     def patch(self, request):
-        profile = CustomerProfile.objects.get(
-            user=request.user,
-        )
+        profile = _get_customer_profile(request.user)
 
         serializer = CustomerProfileSerializer(
             profile,
@@ -173,6 +186,7 @@ class CustomerAddressListView(APIView):
 
     @transaction.atomic
     def post(self, request):
+        _lock_customer(request.user)
         serializer = CustomerAddressSerializer(
             data=request.data,
         )
@@ -199,13 +213,7 @@ class CustomerAddressDetailView(APIView):
     permission_classes = [IsAuthenticated]  # noqa: RUF012
 
     def get_object(self, request, pk):
-        try:
-            return CustomerAddress.objects.get(
-                pk=pk,
-                user=request.user,
-            )
-        except CustomerAddress.DoesNotExist:
-            return None
+        return _get_customer_address(request.user, pk)
 
     def get(self, request, pk):
         address = self.get_object(request, pk)
@@ -223,6 +231,7 @@ class CustomerAddressDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, pk):
+        _lock_customer(request.user)
         address = self.get_object(request, pk)
 
         if address is None:
