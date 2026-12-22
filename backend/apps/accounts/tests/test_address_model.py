@@ -173,6 +173,6 @@ class CustomerAddressModelTests(APITestCase):
 
         self.assertEqual(
             str(address),
-            f"CustomerAddress #{address.pk} — addressuser",
+            f"Customer address #{address.pk} — addressuser",
         )
 

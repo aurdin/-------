@@ -68,6 +68,6 @@ class CustomerProfileModelTests(APITestCase):
 
         self.assertEqual(
             str(profile),
-            f"CustomerProfile #{profile.pk} — profileuser",
+            f"Customer profile #{profile.pk} — profileuser",
         )
 

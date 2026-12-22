@@ -46,10 +46,8 @@ class RegisterView(APIView):
 
         user = serializer.save()
 
-        # Создаём профиль клиента.
-        CustomerProfile.objects.create(
-            user=user,
-        )
+        # Создаём/получаем профиль клиента.
+        _get_customer_profile(user)
 
         # Переносим или объединяем гостевую корзину
         # с персональной корзиной нового пользователя.
@@ -193,12 +191,7 @@ class CustomerAddressListView(APIView):
         serializer.is_valid(raise_exception=True)
 
         if serializer.validated_data.get("is_default", False):
-            CustomerAddress.objects.filter(
-                user=request.user,
-                is_default=True,
-            ).update(
-                is_default=False,
-            )
+            CustomerAddress.unset_default_for_user(request.user)
 
         address = serializer.save(
             user=request.user,
@@ -248,13 +241,9 @@ class CustomerAddressDetailView(APIView):
         serializer.is_valid(raise_exception=True)
 
         if serializer.validated_data.get("is_default", False):
-            CustomerAddress.objects.filter(
-                user=request.user,
-                is_default=True,
-            ).exclude(
-                pk=address.pk,
-            ).update(
-                is_default=False,
+            CustomerAddress.unset_default_for_user(
+                request.user,
+                exclude_pk=address.pk,
             )
 
         serializer.save()

@@ -121,6 +121,7 @@ class CustomerAddress(models.Model):
     )
 
     class Meta:
+        ordering = ("-is_default", "-created_at")
         constraints = (
             models.UniqueConstraint(
                 fields=("user",),
@@ -128,6 +129,18 @@ class CustomerAddress(models.Model):
                 name="uq_customer_default_address",
             ),
         )
+
+    @classmethod
+    def unset_default_for_user(cls, user, exclude_pk=None):
+        queryset = cls.objects.filter(user=user, is_default=True)
+        if exclude_pk is not None:
+            queryset = queryset.exclude(pk=exclude_pk)
+        queryset.update(is_default=False)
+
+    def mark_as_default(self):
+        self.__class__.unset_default_for_user(self.user, exclude_pk=self.pk)
+        self.is_default = True
+        self.save(update_fields=["is_default", "updated_at"])
 
     def __str__(self):
         if self.title:

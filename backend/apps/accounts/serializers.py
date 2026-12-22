@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
@@ -6,6 +8,15 @@ from .models import CustomerAddress, CustomerProfile
 
 
 User = get_user_model()
+
+
+def _validate_phone(value):
+    if not value:
+        return value
+    normalized = value.strip()
+    if not re.fullmatch(r"[\d\+\-\(\)\s]{5,30}", normalized):
+        raise serializers.ValidationError("Некорректный формат телефона.")
+    return normalized
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -31,6 +42,9 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def validate_phone(self, value):
+        return _validate_phone(value)
 
 
 class CustomerAddressSerializer(serializers.ModelSerializer):
@@ -58,6 +72,9 @@ class CustomerAddressSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+
+    def validate_phone(self, value):
+        return _validate_phone(value)
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -93,6 +110,14 @@ class RegisterSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+    def validate_email(self, value):
+        normalized = value.strip().lower()
+        if User.objects.filter(email__iexact=normalized).exists():
+            raise serializers.ValidationError(
+                "Пользователь с таким email уже существует."
+            )
+        return normalized
 
     def create(self, validated_data):
         validated_data.pop("password_confirm")
