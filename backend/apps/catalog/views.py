@@ -119,11 +119,15 @@ class ProductListView(generics.ListAPIView):
                 "characteristics__characteristic_id": characteristic_id,
                 "characteristics__status": True,
             }
-            value_type = ProductCharacteristic.objects.filter(
-                product__in=queryset,
-                characteristic_id=characteristic_id,
-                status=True,
-            ).values_list("value_type", flat=True).first()
+            value_type = (
+                ProductCharacteristic.objects.filter(
+                    product__in=queryset,
+                    characteristic_id=characteristic_id,
+                    status=True,
+                )
+                .values_list("value_type", flat=True)
+                .first()
+            )
 
             if value_type == "number":
                 characteristic_filter["characteristics__value_number"] = value
@@ -141,7 +145,9 @@ class ProductListView(generics.ListAPIView):
                 )
 
             elif value_type == "reference":
-                characteristic_filter["characteristics__value_reference__cv_value"] = value
+                characteristic_filter["characteristics__value_reference__cv_value"] = (
+                    value
+                )
 
             else:
                 queryset = queryset.none()
@@ -286,7 +292,9 @@ class CatalogFiltersView(generics.GenericAPIView):
             ).select_related("value_reference")
 
             values = set()
-            value_type = product_characteristics.values_list("value_type", flat=True).first()
+            value_type = product_characteristics.values_list(
+                "value_type", flat=True
+            ).first()
 
             for product_characteristic in product_characteristics:
                 if value_type == "number":
@@ -314,7 +322,9 @@ class CatalogFiltersView(generics.GenericAPIView):
                     "id": characteristic.id,
                     "name": characteristic.chr_name,
                     "value_type": value_type or "text",
-                    "unit": characteristic.chr_unit.unt_name if characteristic.chr_unit_id else None,
+                    "unit": characteristic.chr_unit.unt_name
+                    if characteristic.chr_unit_id
+                    else None,
                     "values": [{"value": value} for value in sorted(values)],
                 }
             )

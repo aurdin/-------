@@ -19,11 +19,15 @@ class ProductCharacteristicsServiceTests(SimpleTestCase):
         return product
 
     def make_item(self, name, description, value, unit_symbol=None, status=True):
-        unit = SimpleNamespace(
-            unt_symbol_ru=unit_symbol,
-            unt_symbol_en=unit_symbol,
-            unt_symbol_uk=unit_symbol,
-        ) if unit_symbol else None
+        unit = (
+            SimpleNamespace(
+                unt_symbol_ru=unit_symbol,
+                unt_symbol_en=unit_symbol,
+                unt_symbol_uk=unit_symbol,
+            )
+            if unit_symbol
+            else None
+        )
         characteristic = SimpleNamespace(
             chr_status=status,
             chr_name=name,
@@ -47,10 +51,12 @@ class ProductCharacteristicsServiceTests(SimpleTestCase):
         )
 
     def test_builds_name_value_unit_and_description_on_separate_lines(self):
-        product = self.build_product([
-            self.make_item("Номинальный ток", "Максимальная нагрузка", "16", "А"),
-            self.make_item("Степень защиты", "Защита корпуса", "IP44"),
-        ])
+        product = self.build_product(
+            [
+                self.make_item("Номинальный ток", "Максимальная нагрузка", "16", "А"),
+                self.make_item("Степень защиты", "Защита корпуса", "IP44"),
+            ]
+        )
 
         result = ProductCharacteristicsService.build(product, "ru")
 
@@ -61,20 +67,24 @@ class ProductCharacteristicsServiceTests(SimpleTestCase):
         )
 
     def test_skips_inactive_empty_description_and_empty_value(self):
-        product = self.build_product([
-            self.make_item("Неактивная", "Описание", "1", status=False),
-            self.make_item("Пустое описание", "   ", "1"),
-            self.make_item("Пустое значение", "Описание", ""),
-        ])
+        product = self.build_product(
+            [
+                self.make_item("Неактивная", "Описание", "1", status=False),
+                self.make_item("Пустое описание", "   ", "1"),
+                self.make_item("Пустое значение", "Описание", ""),
+            ]
+        )
 
         result = ProductCharacteristicsService.build(product, "ru")
 
         self.assertEqual(result, "")
 
     def test_does_not_duplicate_unit_in_value(self):
-        product = self.build_product([
-            self.make_item("Номинальный ток", "Максимальная нагрузка", "16 A", "A"),
-        ])
+        product = self.build_product(
+            [
+                self.make_item("Номинальный ток", "Максимальная нагрузка", "16 A", "A"),
+            ]
+        )
 
         result = ProductCharacteristicsService.build(product, "ru")
 

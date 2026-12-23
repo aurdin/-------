@@ -132,4 +132,3 @@ class RegisterSerializer(serializers.ModelSerializer):
                     {"username": "Пользователь с таким именем уже существует."}
                 ) from error
             raise
-

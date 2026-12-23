@@ -154,4 +154,3 @@ class ColorModelTests(TestCase):
 
         with self.assertRaises(IntegrityError):
             self.color.delete()
-

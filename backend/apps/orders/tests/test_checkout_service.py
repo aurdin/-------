@@ -15,6 +15,7 @@ from apps.orders.tests.factories import (
 from apps.catalog.services.product_name import ProductNameService
 from apps.orders.services import create_order_from_cart
 
+
 class CheckoutServiceTests(TestCase):
     def setUp(self):
         self.user = create_user(
@@ -73,11 +74,10 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(order.currency, self.currency)
         self.assertIsNone(order.exchange_rate)
         self.assertEqual(order.status, OrderStatus.NEW)
-        
+
         self.assertEqual(
             order.number,
-            f"SmEl-{timezone.localdate(at):%Y%m%d}-"
-            f"{order.ord_code.rsplit('-', 1)[-1]}",
+            f"SmEl-{timezone.localdate(at):%Y%m%d}-{order.ord_code.rsplit('-', 1)[-1]}",
         )
 
         self.assertEqual(order.subtotal, Decimal("200.00"))
@@ -99,9 +99,7 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(item.discount, Decimal("0.00"))
         self.assertEqual(item.total, Decimal("200.00"))
 
-        self.assertFalse(
-            CartItem.objects.filter(cart=self.cart).exists()
-        )
+        self.assertFalse(CartItem.objects.filter(cart=self.cart).exists())
 
     def test_checkout_saves_product_discount_in_order_item(self):
         at = timezone.now()
@@ -245,7 +243,7 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(
             order.items.get(product=second_product).quantity,
             3,
-        )                
+        )
 
     def test_checkout_calculates_total_for_multiple_products_with_discount(self):
         from apps.prices.models import Discount
@@ -312,7 +310,7 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(
             order.total,
             Decimal("320.00"),
-        ) 
+        )
 
     def test_checkout_saves_correct_values_for_multiple_order_items(self):
         from apps.prices.models import Discount
@@ -484,7 +482,7 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(
             order.total,
             Decimal("170.00"),
-        )                           
+        )
 
     def test_checkout_rejects_discounts_exceeding_remaining_amount(self):
         Discount.objects.create(
@@ -512,7 +510,7 @@ class CheckoutServiceTests(TestCase):
                     "promotion_discount": Decimal("0.00"),
                 },
                 at=timezone.now(),
-            )            
+            )
 
     def test_checkout_rejects_order_discounts_exceeding_remaining_amount(self):
         from apps.prices.models import Discount

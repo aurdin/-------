@@ -10,11 +10,7 @@ def validate_assembly_dependency(
 ):
     if assembly_product_id == component_product_id:
         raise ValidationError(
-            {
-                "component_product": (
-                    "Assembly product cannot be its own component."
-                )
-            }
+            {"component_product": ("Assembly product cannot be its own component.")}
         )
 
     visited = set()
@@ -32,17 +28,14 @@ def validate_assembly_dependency(
             raise ValidationError(
                 {
                     "component_product": (
-                        "Circular dependency detected between "
-                        "assembly products."
+                        "Circular dependency detected between assembly products."
                     )
                 }
             )
 
-        next_product_ids = (
-            AssemblyComponent.objects
-            .filter(assembly_product_id=current_product_id)
-            .values_list("component_product_id", flat=True)
-        )
+        next_product_ids = AssemblyComponent.objects.filter(
+            assembly_product_id=current_product_id
+        ).values_list("component_product_id", flat=True)
 
         stack.extend(next_product_ids)
 

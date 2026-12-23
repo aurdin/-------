@@ -48,4 +48,3 @@ urlpatterns = [
         name="stock-update-status",
     ),
 ]
-

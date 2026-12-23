@@ -225,4 +225,3 @@ class ProductSerializerTests(TestCase):
         self.assertIsNone(data["execution"])
         self.assertIsNone(data["color"])
         self.assertIsNone(data["protection_degree"])
-

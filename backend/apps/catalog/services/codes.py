@@ -29,9 +29,7 @@ def generate_code(model: type[models.Model], field_name: str) -> str:
         raise ValueError(f"{field_name!r} is not a code field name.")
 
     if connection.vendor != "postgresql":
-        raise NotSupportedError(
-            "Code generation requires PostgreSQL sequences."
-        )
+        raise NotSupportedError("Code generation requires PostgreSQL sequences.")
 
     sequence_name = f"{model._meta.db_table}_{code_field.name}_seq"
     with connection.cursor() as cursor:

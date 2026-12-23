@@ -18,7 +18,11 @@ from modeltranslation.admin import TranslationAdmin  # type: ignore
 from openpyxl.utils.exceptions import InvalidFileException  # type: ignore
 from django.forms.models import BaseInlineFormSet
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
-from apps.directory.characteristics.models import Characteristic, CharacteristicValue, Unit
+from apps.directory.characteristics.models import (
+    Characteristic,
+    CharacteristicValue,
+    Unit,
+)
 
 from apps.catalog.models import (
     Product,
@@ -31,7 +35,10 @@ from apps.catalog.models import (
 )
 from apps.catalog.forms import ProductCharacteristicAdminForm
 from apps.catalog.services.product_import import ProductImportService
-from apps.directory.services.export_admin import DirectoryExportAdminMixin, DirectoryImportForm
+from apps.directory.services.export_admin import (
+    DirectoryExportAdminMixin,
+    DirectoryImportForm,
+)
 from apps.directory.services.import_service import DirectoryImportService
 from django.http import HttpResponse
 from openpyxl import Workbook
@@ -39,7 +46,12 @@ from apps.catalog.services.descriptions import ProductDescriptionService
 
 
 from apps.directory.relations.models import (
-    GroupType, TypeModelGroup, ExecutionGroup, ColorGroup, SeriesGroup, GroupCharacteristic,
+    GroupType,
+    TypeModelGroup,
+    ExecutionGroup,
+    ColorGroup,
+    SeriesGroup,
+    GroupCharacteristic,
 )
 
 
@@ -107,10 +119,18 @@ class ProductCharacteristicInline(admin.TabularInline):
                 value_field.widget,
                 ProductCharacteristic._meta.get_field("value_reference").remote_field,
                 self.admin_site,
-                can_add_related=bool(related_admin and related_admin.has_add_permission(request)),
-                can_change_related=bool(related_admin and related_admin.has_change_permission(request)),
-                can_delete_related=bool(related_admin and related_admin.has_delete_permission(request)),
-                can_view_related=bool(related_admin and related_admin.has_view_permission(request)),
+                can_add_related=bool(
+                    related_admin and related_admin.has_add_permission(request)
+                ),
+                can_change_related=bool(
+                    related_admin and related_admin.has_change_permission(request)
+                ),
+                can_delete_related=bool(
+                    related_admin and related_admin.has_delete_permission(request)
+                ),
+                can_view_related=bool(
+                    related_admin and related_admin.has_view_permission(request)
+                ),
             )
         unit_field = formset.form.base_fields["unit"]
         if not isinstance(unit_field.widget, RelatedFieldWidgetWrapper):
@@ -119,10 +139,18 @@ class ProductCharacteristicInline(admin.TabularInline):
                 unit_field.widget,
                 ProductCharacteristic._meta.get_field("unit").remote_field,
                 self.admin_site,
-                can_add_related=bool(unit_admin and unit_admin.has_add_permission(request)),
-                can_change_related=bool(unit_admin and unit_admin.has_change_permission(request)),
-                can_delete_related=bool(unit_admin and unit_admin.has_delete_permission(request)),
-                can_view_related=bool(unit_admin and unit_admin.has_view_permission(request)),
+                can_add_related=bool(
+                    unit_admin and unit_admin.has_add_permission(request)
+                ),
+                can_change_related=bool(
+                    unit_admin and unit_admin.has_change_permission(request)
+                ),
+                can_delete_related=bool(
+                    unit_admin and unit_admin.has_delete_permission(request)
+                ),
+                can_view_related=bool(
+                    unit_admin and unit_admin.has_view_permission(request)
+                ),
             )
         return formset
 
@@ -140,7 +168,6 @@ class ProductImageInline(admin.TabularInline):
 
 
 class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
-
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("images")
 
@@ -192,41 +219,41 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
             type_ids = GroupType.objects.filter(
                 group_id=group_id, status=True
             ).values_list("type_id", flat=True)
-            form.base_fields["type"].queryset = (
-                form.base_fields["type"].queryset.filter(pk__in=type_ids)
-            )
+            form.base_fields["type"].queryset = form.base_fields[
+                "type"
+            ].queryset.filter(pk__in=type_ids)
 
             # type_model — по TypeModelGroup
             mdl_ids = TypeModelGroup.objects.filter(
                 group_id=group_id, status=True
             ).values_list("type_model_id", flat=True)
-            form.base_fields["type_model"].queryset = (
-                form.base_fields["type_model"].queryset.filter(pk__in=mdl_ids)
-            )
+            form.base_fields["type_model"].queryset = form.base_fields[
+                "type_model"
+            ].queryset.filter(pk__in=mdl_ids)
 
             # execution — по ExecutionGroup
             exc_ids = ExecutionGroup.objects.filter(
                 group_id=group_id, status=True
             ).values_list("execution_id", flat=True)
-            form.base_fields["execution"].queryset = (
-                form.base_fields["execution"].queryset.filter(pk__in=exc_ids)
-            )
+            form.base_fields["execution"].queryset = form.base_fields[
+                "execution"
+            ].queryset.filter(pk__in=exc_ids)
 
             # color — по ColorGroup
             clr_ids = ColorGroup.objects.filter(
                 group_id=group_id, status=True
             ).values_list("color_id", flat=True)
-            form.base_fields["color"].queryset = (
-                form.base_fields["color"].queryset.filter(pk__in=clr_ids)
-            )
+            form.base_fields["color"].queryset = form.base_fields[
+                "color"
+            ].queryset.filter(pk__in=clr_ids)
 
             # series — по SeriesGroup
             ser_ids = SeriesGroup.objects.filter(
                 group_id=group_id, status=True
             ).values_list("series_id", flat=True)
-            form.base_fields["series"].queryset = (
-                form.base_fields["series"].queryset.filter(pk__in=ser_ids)
-            )
+            form.base_fields["series"].queryset = form.base_fields[
+                "series"
+            ].queryset.filter(pk__in=ser_ids)
 
         return form
 
@@ -261,7 +288,11 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
 
                 values = {}
                 for field in Product._meta.concrete_fields:
-                    if field.primary_key or field.name in {"prd_code", "prd_article", "date_created"}:
+                    if field.primary_key or field.name in {
+                        "prd_code",
+                        "prd_article",
+                        "date_created",
+                    }:
                         continue
                     values[field.attname] = getattr(product, field.attname)
 
@@ -293,7 +324,14 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
             messages.SUCCESS,
         )
 
-    list_display = ("photo_preview", "code_link", "article_link", "prd_name_ru", "status", "date_created")
+    list_display = (
+        "photo_preview",
+        "code_link",
+        "article_link",
+        "prd_name_ru",
+        "status",
+        "date_created",
+    )
     list_display_links = ("code_link", "article_link")
     list_filter = ("status", "type")
     search_fields = (
@@ -316,21 +354,35 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "prd_characteristics_uk",
         "prd_characteristics_en",
     )
-    
+
     inlines = (ProductCharacteristicInline, ProductImageInline)
     fieldsets = (
         (
             None,
-            {"fields": ("prd_code", "prd_article", ("prd_name_ru", "prd_name_uk", "prd_name_en"))},
+            {
+                "fields": (
+                    "prd_code",
+                    "prd_article",
+                    ("prd_name_ru", "prd_name_uk", "prd_name_en"),
+                )
+            },
         ),
         (
             _("Product classification"),
             {
                 "classes": ("product-classification",),
                 "fields": (
-                    "category", "group", "type", "type_model", "execution",
-                    "protection_degree", "color", "supply_variant", "brand", "series",
-                )
+                    "category",
+                    "group",
+                    "type",
+                    "type_model",
+                    "execution",
+                    "protection_degree",
+                    "color",
+                    "supply_variant",
+                    "brand",
+                    "series",
+                ),
             },
         ),
         (
@@ -338,9 +390,14 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
             {
                 "classes": ("product-details",),
                 "fields": (
-                    "prd_description", "prd_characteristics", "prd_notes",
-                    "status", "date_created",
-                    "packaging", "sales_unit", "barcode",
+                    "prd_description",
+                    "prd_characteristics",
+                    "prd_notes",
+                    "status",
+                    "date_created",
+                    "packaging",
+                    "sales_unit",
+                    "barcode",
                 ),
             },
         ),
@@ -379,7 +436,9 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
                 else:
                     messages.success(
                         request,
-                        _("Import completed. Created: %(created)s; updated: %(updated)s.")
+                        _(
+                            "Import completed. Created: %(created)s; updated: %(updated)s."
+                        )
                         % result,
                     )
                 return redirect(
@@ -394,7 +453,9 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
                     "; ".join(str(message) for message in exc.messages),
                 )
             except (BadZipFile, InvalidFileException, OSError):
-                form.add_error("file", _("The uploaded file is not a valid Excel workbook."))
+                form.add_error(
+                    "file", _("The uploaded file is not a valid Excel workbook.")
+                )
 
         context = {
             **self.admin_site.each_context(request),
@@ -407,9 +468,10 @@ class ProductAdmin(DirectoryExportAdminMixin, TranslationAdmin):
 
 class ProductNameRuleComponentInlineFormSet(BaseInlineFormSet):
     def next_position(self):
-        max_position = self.get_queryset().aggregate(max_position=Max("position"))[
-            "max_position"
-        ] or 0
+        max_position = (
+            self.get_queryset().aggregate(max_position=Max("position"))["max_position"]
+            or 0
+        )
         return max_position + 1
 
     def _construct_form(self, i, **kwargs):
@@ -520,13 +582,15 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         worksheet.append(self.import_export_fields)
 
         for obj in self.model.objects.select_related("product").order_by("id"):
-            worksheet.append((
-                obj.pk,
-                obj.product.prd_article,
-                obj.image.name or None,
-                obj.position,
-                obj.status,
-            ))
+            worksheet.append(
+                (
+                    obj.pk,
+                    obj.product.prd_article,
+                    obj.image.name or None,
+                    obj.position,
+                    obj.status,
+                )
+            )
 
         output = BytesIO()
         workbook.save(output)
@@ -534,8 +598,7 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         response = HttpResponse(
             output.getvalue(),
             content_type=(
-                "application/vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             ),
         )
         response["Content-Disposition"] = 'attachment; filename="product_images.xlsx"'
@@ -553,9 +616,7 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                 product_value = str(values.get("product_value") or "").strip()
                 product = Product.objects.filter(prd_code=product_value).first()
                 if product is None:
-                    product = Product.objects.filter(
-                        prd_article=product_value
-                    ).first()
+                    product = Product.objects.filter(prd_article=product_value).first()
                 if product is None:
                     raise ValidationError(
                         _("Row %(row)s: product '%(value)s' was not found.")
@@ -571,8 +632,7 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         image_id = int(raw_id)
                     except (TypeError, ValueError) as exc:
                         raise ValidationError(
-                            _("Row %(row)s: image ID is invalid.")
-                            % {"row": row_number}
+                            _("Row %(row)s: image ID is invalid.") % {"row": row_number}
                         ) from exc
 
                     instance = self.model.objects.filter(pk=image_id).first()
@@ -612,7 +672,12 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                     if isinstance(raw_status, str):
                         normalized_status = raw_status.strip().lower()
                         if normalized_status not in {
-                            "true", "false", "1", "0", "yes", "no"
+                            "true",
+                            "false",
+                            "1",
+                            "0",
+                            "yes",
+                            "no",
                         }:
                             raise ValidationError(
                                 _("Row %(row)s: status must be true or false.")
@@ -656,10 +721,7 @@ class ProductImageAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                 created, updated = self._import_rows(rows)
                 messages.success(
                     request,
-                    _(
-                        "Import completed. Created: %(created)s; "
-                        "updated: %(updated)s."
-                    )
+                    _("Import completed. Created: %(created)s; updated: %(updated)s.")
                     % {"created": created, "updated": updated},
                 )
                 return redirect(
@@ -747,25 +809,34 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
         workbook = Workbook()
         worksheet = workbook.active
         worksheet.title = "product_characteristics"
-        worksheet.append((
-            "id", "phr_code", "product_value", "characteristic_value",
-            "unit_value", "value", "status",
-        ))
+        worksheet.append(
+            (
+                "id",
+                "phr_code",
+                "product_value",
+                "characteristic_value",
+                "unit_value",
+                "value",
+                "status",
+            )
+        )
 
         for obj in self.model.objects.select_related(
             "product", "characteristic", "unit", "value_reference"
         ).order_by("id"):
-            worksheet.append((
-                obj.pk,
-                obj.phr_code,
-                obj.product.prd_article,
-                obj.characteristic.chr_code,
-                (obj.unit or obj.characteristic.chr_unit).unt_code
-                if (obj.unit or obj.characteristic.chr_unit)
-                else None,
-                self._export_value(obj),
-                obj.status,
-            ))
+            worksheet.append(
+                (
+                    obj.pk,
+                    obj.phr_code,
+                    obj.product.prd_article,
+                    obj.characteristic.chr_code,
+                    (obj.unit or obj.characteristic.chr_unit).unt_code
+                    if (obj.unit or obj.characteristic.chr_unit)
+                    else None,
+                    self._export_value(obj),
+                    obj.status,
+                )
+            )
 
         output = BytesIO()
         workbook.save(output)
@@ -815,15 +886,15 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         values = row["values"]
                         row_number = row["row_number"]
 
-                        product_article = str(
-                            values.get("product_value") or ""
-                        ).strip()
+                        product_article = str(values.get("product_value") or "").strip()
                         product = Product.objects.filter(
                             prd_article=product_article
                         ).first()
                         if product is None:
                             raise ValidationError(
-                                _("Row %(row)s: product article '%(article)s' was not found.")
+                                _(
+                                    "Row %(row)s: product article '%(article)s' was not found."
+                                )
                                 % {"row": row_number, "article": product_article}
                             )
 
@@ -835,7 +906,9 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         ).first()
                         if characteristic is None:
                             raise ValidationError(
-                                _("Row %(row)s: characteristic code '%(code)s' was not found.")
+                                _(
+                                    "Row %(row)s: characteristic code '%(code)s' was not found."
+                                )
                                 % {"row": row_number, "code": characteristic_code}
                             )
 
@@ -845,10 +918,16 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         characteristic_value = None
                         if raw_id not in (None, ""):
                             try:
-                                characteristic_value = self.model.objects.select_related(
-                                    "product", "characteristic"
-                                ).get(pk=int(raw_id))
-                            except (TypeError, ValueError, self.model.DoesNotExist) as exc:
+                                characteristic_value = (
+                                    self.model.objects.select_related(
+                                        "product", "characteristic"
+                                    ).get(pk=int(raw_id))
+                                )
+                            except (
+                                TypeError,
+                                ValueError,
+                                self.model.DoesNotExist,
+                            ) as exc:
                                 raise ValidationError(
                                     _("Row %(row)s: characteristic ID is invalid.")
                                     % {"row": row_number}
@@ -879,7 +958,9 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                             unit = Unit.objects.filter(unt_code=unit_code).first()
                             if unit is None:
                                 raise ValidationError(
-                                    _("Row %(row)s: unit code '%(code)s' was not found.")
+                                    _(
+                                        "Row %(row)s: unit code '%(code)s' was not found."
+                                    )
                                     % {"row": row_number, "code": unit_code}
                                 )
                             characteristic_value.unit = unit
@@ -890,14 +971,21 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         if isinstance(raw_status, str):
                             normalized_status = raw_status.strip().lower()
                             if normalized_status not in {
-                                "true", "false", "1", "0", "yes", "no"
+                                "true",
+                                "false",
+                                "1",
+                                "0",
+                                "yes",
+                                "no",
                             }:
                                 raise ValidationError(
                                     _("Row %(row)s: status must be true or false.")
                                     % {"row": row_number}
                                 )
                             characteristic_value.status = normalized_status in {
-                                "true", "1", "yes"
+                                "true",
+                                "1",
+                                "yes",
                             }
                         else:
                             characteristic_value.status = bool(raw_status)
@@ -916,7 +1004,9 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                         ).first()
                         if reference is None:
                             raise ValidationError(
-                                _("Row %(row)s: value '%(value)s' was not found for characteristic '%(characteristic)s'.")
+                                _(
+                                    "Row %(row)s: value '%(value)s' was not found for characteristic '%(characteristic)s'."
+                                )
                                 % {
                                     "row": row_number,
                                     "value": value_text,
@@ -939,20 +1029,42 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                                 )
                             except (InvalidOperation, ValueError) as exc:
                                 raise ValidationError(
-                                    _("Row %(row)s: characteristic value must be a number.")
+                                    _(
+                                        "Row %(row)s: characteristic value must be a number."
+                                    )
                                     % {"row": row_number}
                                 ) from exc
                         elif characteristic.chr_value_type == "boolean":
                             normalized = reference.cv_value.strip().casefold()
-                            true_values = {"1", "true", "yes", "да", "так", "on", "вкл", "увімкнено"}
-                            false_values = {"0", "false", "no", "нет", "ні", "off", "выкл", "вимкнено"}
+                            true_values = {
+                                "1",
+                                "true",
+                                "yes",
+                                "да",
+                                "так",
+                                "on",
+                                "вкл",
+                                "увімкнено",
+                            }
+                            false_values = {
+                                "0",
+                                "false",
+                                "no",
+                                "нет",
+                                "ні",
+                                "off",
+                                "выкл",
+                                "вимкнено",
+                            }
                             if normalized in true_values:
                                 characteristic_value.value_boolean = True
                             elif normalized in false_values:
                                 characteristic_value.value_boolean = False
                             else:
                                 raise ValidationError(
-                                    _("Row %(row)s: characteristic value must represent true or false.")
+                                    _(
+                                        "Row %(row)s: characteristic value must represent true or false."
+                                    )
                                     % {"row": row_number}
                                 )
                         elif characteristic.chr_value_type == "reference":
@@ -977,7 +1089,9 @@ class ProductCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
                     )
                 )
             except ValidationError as exc:
-                form.add_error("file", "; ".join(str(message) for message in exc.messages))
+                form.add_error(
+                    "file", "; ".join(str(message) for message in exc.messages)
+                )
             except (BadZipFile, InvalidFileException, OSError):
                 form.add_error(
                     "file",

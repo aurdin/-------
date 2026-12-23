@@ -70,4 +70,3 @@ class CustomerProfileModelTests(APITestCase):
             str(profile),
             f"Customer profile #{profile.pk} — profileuser",
         )
-

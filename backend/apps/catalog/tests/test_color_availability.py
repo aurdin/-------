@@ -239,4 +239,3 @@ class ColorAvailabilityServiceTests(TestCase):
                 self.white,
             )
         )
-

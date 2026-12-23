@@ -261,7 +261,7 @@ class AssemblyDependencyTests(TestCase):
                 assembly,
                 component,
                 Decimal("2"),
-            )    
+            )
 
     def test_same_component_allowed_in_different_assemblies(self):
         assembly_a = self.create_product("Assembly A")
@@ -325,4 +325,4 @@ class AssemblyDependencyTests(TestCase):
                 assembly,
                 nonexistent_component,
                 Decimal("1"),
-            )                        
+            )

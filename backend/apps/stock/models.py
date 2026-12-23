@@ -140,16 +140,21 @@ class Stock(models.Model):
 
     class Meta:
         db_table = "stock_stock"
-        ordering = ("product", "warehouse",)
+        ordering = (
+            "product",
+            "warehouse",
+        )
         verbose_name = "Остаток"
         verbose_name_plural = "Остатки"
         constraints = (
             models.UniqueConstraint(
-                fields=("product", "warehouse",),
+                fields=(
+                    "product",
+                    "warehouse",
+                ),
                 name="unique_product_warehouse_stock",
             ),
         )
 
     def __str__(self):
         return f"{self.product} — {self.warehouse}"
-

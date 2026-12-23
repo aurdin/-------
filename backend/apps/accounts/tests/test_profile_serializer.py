@@ -70,4 +70,3 @@ class CustomerProfileSerializerTests(APITestCase):
             self.profile.pk,
             9999,
         )
-

@@ -21,4 +21,3 @@ class OrderNumberSequenceTests(TestCase):
 
         with self.assertRaises(IntegrityError):
             OrderNumberSequence.objects.create()
-

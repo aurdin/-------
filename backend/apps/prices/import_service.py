@@ -30,7 +30,9 @@ def _parse_amount(value):
         if isinstance(value, str):
             raw_value = value.strip()
             if "," in raw_value and "." in raw_value:
-                raise ValueError(_("Amount must use either a decimal comma or a decimal point."))
+                raise ValueError(
+                    _("Amount must use either a decimal comma or a decimal point.")
+                )
             amount = Decimal(raw_value.replace(",", "."))
         else:
             amount = Decimal(str(value))
@@ -123,7 +125,9 @@ def _analyze_rows(header_row, numbered_rows, valid_from):
                 "row_number": row_number,
                 "article": article,
                 "article_key": article_key,
-                "amount": str(amount) if amount is not None else str(amount_value or ""),
+                "amount": str(amount)
+                if amount is not None
+                else str(amount_value or ""),
                 "errors": errors,
             }
         )
@@ -176,7 +180,9 @@ def analyze_workbook(content, valid_from=None):
     try:
         workbook = load_workbook(BytesIO(content), read_only=True, data_only=True)
     except (BadZipFile, InvalidFileException, OSError, ValueError) as exc:
-        raise WorkbookImportError(_("The uploaded file is not a valid XLSX workbook.")) from exc
+        raise WorkbookImportError(
+            _("The uploaded file is not a valid XLSX workbook.")
+        ) from exc
 
     try:
         worksheet = workbook.active
@@ -213,7 +219,9 @@ def analyze_csv(content, valid_from=None):
         numbered_rows = enumerate(rows, start=2)
         return _analyze_rows(header_row, numbered_rows, valid_from)
     except (csv.Error, UnicodeError, LookupError) as exc:
-        raise WorkbookImportError(_("The uploaded file is not a valid CSV file.")) from exc
+        raise WorkbookImportError(
+            _("The uploaded file is not a valid CSV file.")
+        ) from exc
 
 
 def analyze_import_file(content, valid_from, file_format):
@@ -222,5 +230,3 @@ def analyze_import_file(content, valid_from, file_format):
     if file_format == "csv":
         return analyze_csv(content, valid_from)
     raise WorkbookImportError(_("Unsupported import file format."))
-
-

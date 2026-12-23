@@ -79,7 +79,6 @@ class ProductImageSerializer(serializers.ModelSerializer):
         return f"/media/{image_name}"
 
 
-
 class ProductSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     article = serializers.CharField(source="prd_article", read_only=True)
@@ -133,7 +132,9 @@ class ProductSerializer(serializers.ModelSerializer):
         language = (get_language() or "ru").split("-", 1)[0]
         if language not in ProductNameService.LANGUAGES:
             language = "ru"
-        return getattr(obj, f"prd_name_{language}", None) or ProductNameService.build(obj, language)
+        return getattr(obj, f"prd_name_{language}", None) or ProductNameService.build(
+            obj, language
+        )
 
     @staticmethod
     def _reference(obj):

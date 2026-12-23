@@ -24,7 +24,9 @@ class ProductImageTests(SimpleTestCase):
         )
 
     def test_save_reuses_existing_file_instead_of_creating_duplicate(self):
-        uploaded = SimpleUploadedFile("duplicate.jpg", b"image", content_type="image/jpeg")
+        uploaded = SimpleUploadedFile(
+            "duplicate.jpg", b"image", content_type="image/jpeg"
+        )
         image = ProductImage(image=uploaded)
         field = ProductImage._meta.get_field("image")
 

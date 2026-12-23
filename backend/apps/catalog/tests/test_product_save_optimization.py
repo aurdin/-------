@@ -46,7 +46,9 @@ class ProductSaveOptimizationTests(SimpleTestCase):
             )
 
     @patch("django.db.models.Model.save")
-    @patch("apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate")
+    @patch(
+        "apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate"
+    )
     @patch("apps.catalog.services.descriptions.ProductDescriptionService.populate")
     @patch("apps.catalog.services.naming.ProductNameService.populate")
     def test_unrelated_partial_update_skips_generated_fields(
@@ -67,7 +69,9 @@ class ProductSaveOptimizationTests(SimpleTestCase):
         self.assertEqual(model_save.call_args.kwargs["update_fields"], ("status",))
 
     @patch("django.db.models.Model.save")
-    @patch("apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate")
+    @patch(
+        "apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate"
+    )
     @patch("apps.catalog.services.descriptions.ProductDescriptionService.populate")
     @patch("apps.catalog.services.naming.ProductNameService.populate")
     def test_unrelated_full_update_skips_generated_fields(
@@ -92,7 +96,9 @@ class ProductSaveOptimizationTests(SimpleTestCase):
         model_save.assert_called_once()
 
     @patch("django.db.models.Model.save")
-    @patch("apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate")
+    @patch(
+        "apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate"
+    )
     @patch("apps.catalog.services.descriptions.ProductDescriptionService.populate")
     @patch("apps.catalog.services.naming.ProductNameService.populate")
     def test_classifier_full_update_rebuilds_dependent_fields(
@@ -117,7 +123,9 @@ class ProductSaveOptimizationTests(SimpleTestCase):
         model_save.assert_called_once()
 
     @patch("django.db.models.Model.save")
-    @patch("apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate")
+    @patch(
+        "apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate"
+    )
     @patch("apps.catalog.services.descriptions.ProductDescriptionService.populate")
     @patch("apps.catalog.services.naming.ProductNameService.populate")
     def test_classifier_update_rebuilds_only_affected_fields(
@@ -138,7 +146,9 @@ class ProductSaveOptimizationTests(SimpleTestCase):
         self.assertTrue(set(Product.DESCRIPTION_FIELDS).issubset(saved_fields))
 
     @patch("django.db.models.Model.save")
-    @patch("apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate")
+    @patch(
+        "apps.catalog.services.product_characteristics.ProductCharacteristicsService.populate"
+    )
     @patch("apps.catalog.services.descriptions.ProductDescriptionService.populate")
     @patch("apps.catalog.services.naming.ProductNameService.populate")
     def test_generated_characteristic_update_skips_description(

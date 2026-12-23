@@ -1,4 +1,5 @@
 """Административный интерфейс для справочников связей SmEl."""
+
 from django.contrib import admin
 from apps.directory.services.export_admin import DirectoryExportAdminMixin
 
@@ -14,7 +15,7 @@ from .models import (
 )
 
 
-@admin.register(GroupType) # Связь групп и типов
+@admin.register(GroupType)  # Связь групп и типов
 class GroupTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("group", "type", "status")
     list_filter = ("group", "type", "status")
@@ -25,7 +26,7 @@ class GroupTypeAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     ordering = ("group", "type")
 
 
-@admin.register(SeriesGroup) # Связь серии и группы
+@admin.register(SeriesGroup)  # Связь серии и группы
 class SeriesGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("series", "group", "status")
     list_filter = ("series", "group", "status")
@@ -52,7 +53,7 @@ class SeriesFrameColorAdmin(admin.ModelAdmin):
         return {}
 
 
-@admin.register(TypeModelGroup) # Связь моделей и групп
+@admin.register(TypeModelGroup)  # Связь моделей и групп
 class TypeModelGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("type_model", "group", "status")
     list_filter = ("type_model", "group", "status")
@@ -66,7 +67,7 @@ class TypeModelGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     )
 
 
-@admin.register(ExecutionGroup) # Связь исполнений и групп
+@admin.register(ExecutionGroup)  # Связь исполнений и групп
 class ExecutionGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("execution", "group", "status")
     list_filter = ("execution", "group", "status")
@@ -80,7 +81,7 @@ class ExecutionGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     )
 
 
-@admin.register(ColorGroup) # Связь цветов и групп
+@admin.register(ColorGroup)  # Связь цветов и групп
 class ColorGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = ("color", "group", "status")
     list_filter = ("color", "group", "status")
@@ -91,7 +92,7 @@ class ColorGroupAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     ordering = ("color", "group")
 
 
-@admin.register(GroupCharacteristic) # Связь групп и характеристик
+@admin.register(GroupCharacteristic)  # Связь групп и характеристик
 class GroupCharacteristicAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     list_display = (
         "grp_group",

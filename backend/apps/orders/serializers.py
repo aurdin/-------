@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.orders.models import Order, OrderItem, OrderStatus
 
+
 class CheckoutSerializer(serializers.Serializer):
     currency = serializers.CharField(required=True)
     order_discount = serializers.DecimalField(
@@ -102,6 +103,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "items",
         )
         read_only_fields = fields
+
 
 class OrderStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(

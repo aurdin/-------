@@ -681,4 +681,3 @@ class StockServiceReserveTests(TestCase):
             self.stock.status,
             Stock.Status.OUT_OF_STOCK,
         )
-

@@ -5,7 +5,11 @@ from django.db.models import Q
 from django.dispatch import receiver
 
 from apps.catalog.models import Product, ProductCharacteristic
-from apps.directory.characteristics.models import Characteristic, CharacteristicValue, Unit
+from apps.directory.characteristics.models import (
+    Characteristic,
+    CharacteristicValue,
+    Unit,
+)
 from apps.directory.common.models import (
     Brand,
     Category,

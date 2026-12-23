@@ -213,7 +213,7 @@ class CartAuthenticationIntegrationTests(APITestCase):
         self.assertEqual(
             personal_cart.items.count(),
             2,
-        )        
+        )
 
     def test_login_without_guest_cart_creates_personal_cart(self):
         response = self.client.post(
@@ -591,4 +591,3 @@ class CartAuthenticationIntegrationTests(APITestCase):
             response.data["id"],
             new_user.id,
         )
-

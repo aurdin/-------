@@ -1,8 +1,6 @@
-# Корзины
-# Cart (cart_cart) - Корзины
-# CartItem (cart_cartitem) - Элементы корзины
-# 
-from django.conf import settings # Импорт 
+"""Cart and cart item models."""
+
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext, gettext_lazy as _
@@ -14,6 +12,8 @@ class CartStatus(models.TextChoices):
 
 
 class Cart(models.Model):
+    """A cart owned by a customer, a guest session, or available for reuse."""
+
     cart_code = models.CharField(
         _("Business code"),
         max_length=20,
@@ -53,38 +53,35 @@ class Cart(models.Model):
     class Meta:
         verbose_name = _("Cart")
         verbose_name_plural = _("Carts")
-        constraints = (
+        constraints = [
             models.CheckConstraint(
-                condition=(
-                    Q(
-                        status=CartStatus.FREE,
-                        customer__isnull=True,
-                        session_key__isnull=True,
-                    )
-                    | Q(
-                        status=CartStatus.BUSY,
-                        customer__isnull=True,
-                        session_key__isnull=False,
-                    )
-                    | Q(
-                        status=CartStatus.BUSY,
-                        customer__isnull=False,
-                        session_key__isnull=True,
+                condition=Q(
+                    status=CartStatus.FREE,
+                    customer__isnull=True,
+                    session_key__isnull=True,
+                )
+                | (
+                    Q(status=CartStatus.BUSY)
+                    & (
+                        Q(customer__isnull=True, session_key__isnull=False)
+                        | Q(customer__isnull=False, session_key__isnull=True)
                     )
                 ),
                 name="ck_cart_state",
             ),
-        )
+        ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         if self.customer_id:
-            return gettext(
-                "Cart #%(id)s — customer %(customer_id)s"
-            ) % {"id": self.pk, "customer_id": self.customer_id}
+            return gettext("Cart #%(id)s — customer %(customer_id)s") % {
+                "id": self.pk,
+                "customer_id": self.customer_id,
+            }
         if self.session_key:
-            return gettext(
-                "Cart #%(id)s — session %(session_key)s"
-            ) % {"id": self.pk, "session_key": self.session_key}
+            return gettext("Cart #%(id)s — session %(session_key)s") % {
+                "id": self.pk,
+                "session_key": self.session_key,
+            }
         return gettext("Cart #%(id)s — free") % {"id": self.pk}
 
     def save(self, *args, **kwargs):
@@ -92,6 +89,8 @@ class Cart(models.Model):
             from apps.catalog.services.codes import generate_code
 
             self.cart_code = generate_code(type(self), "cart_code")
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"cart_code"}
         return super().save(*args, **kwargs)
 
 
@@ -139,9 +138,7 @@ class CartItem(models.Model):
         ]
 
     def __str__(self):
-        return gettext(
-            "Cart #%(cart_id)s — Product #%(product_id)s × %(quantity)s"
-        ) % {
+        return gettext("Cart #%(cart_id)s — Product #%(product_id)s × %(quantity)s") % {
             "cart_id": self.cart_id,
             "product_id": self.product_id,
             "quantity": self.quantity,

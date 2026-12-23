@@ -7,6 +7,7 @@ from .models import (
     CharacteristicValue,
 )
 
+
 @register(CharacteristicGroup)
 class CharacteristicGroupTranslationOptions(TranslationOptions):
     fields = (
@@ -14,12 +15,11 @@ class CharacteristicGroupTranslationOptions(TranslationOptions):
         "chg_description",
     )
 
+
 @register(Unit)
 class UnitTranslationOptions(TranslationOptions):
+    fields = ("unt_name",)
 
-    fields = (
-        "unt_name",
-    )
 
 @register(Characteristic)
 class CharacteristicTranslationOptions(TranslationOptions):
@@ -28,8 +28,7 @@ class CharacteristicTranslationOptions(TranslationOptions):
         "chr_description",
     )
 
+
 @register(CharacteristicValue)
 class CharacteristicValueTranslationOptions(TranslationOptions):
-    fields = (
-        "cv_description",
-    )
+    fields = ("cv_description",)

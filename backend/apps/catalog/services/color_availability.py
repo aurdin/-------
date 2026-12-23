@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from apps.directory.common.models import Color, Series, Type
+
 
 class ColorAvailabilityService:
     @staticmethod
@@ -66,4 +71,3 @@ class ColorAvailabilityService:
         color_ids = set(queryset)
 
         return color_ids if color_ids else None
-

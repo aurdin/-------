@@ -10,10 +10,8 @@ from .models import (
     Color,
     TypeModel,
     Execution,
-    SupplyVariant
+    SupplyVariant,
 )
-
-
 
 
 @register(Category)
@@ -53,26 +51,31 @@ class TypeTranslationOptions(TranslationOptions):
     fields = (
         "typ_name",
         "typ_description",
-    )    
+    )
+
 
 @register(ProtectionDegree)
 class ProtectionDegreeTranslationOptions(TranslationOptions):
     fields = (
-       "ptd_name",
-       "ptd_description",
-    )    
+        "ptd_name",
+        "ptd_description",
+    )
+
 
 @register(Color)
 class ColorTranslationOptions(TranslationOptions):
-    fields = ("clr_name", "clr_description")    
+    fields = ("clr_name", "clr_description")
+
 
 @register(TypeModel)
 class TypeModelTranslationOptions(TranslationOptions):
     fields = ("mdl_name", "mdl_description")
 
+
 @register(Execution)
 class ExecutionTranslationOptions(TranslationOptions):
-    fields = ("exc_name", "exc_description") 
+    fields = ("exc_name", "exc_description")
+
 
 @register(SupplyVariant)
 class SupplyVariantTranslationOptions(TranslationOptions):

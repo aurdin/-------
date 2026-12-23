@@ -373,7 +373,9 @@ class OrderModelTest(TestCase):
             original_delivery_address,
         )
 
-    def test_order_allows_discounts_equal_to_remaining_amount_after_product_discount(self):
+    def test_order_allows_discounts_equal_to_remaining_amount_after_product_discount(
+        self,
+    ):
         """Order допускает скидки до остатка после товарной скидки."""
         order = Order.objects.create(
             customer=self.user,
@@ -423,4 +425,4 @@ class OrderModelTest(TestCase):
         )
 
         with self.assertRaises(IntegrityError):
-            order.save()            
+            order.save()

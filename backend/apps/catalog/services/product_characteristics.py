@@ -12,9 +12,11 @@ class ProductCharacteristicsService:
             return ""
 
         lines = []
-        characteristics = product.characteristics.filter(status=True).select_related(
-            "characteristic__chr_unit", "unit", "value_reference"
-        ).order_by("id")
+        characteristics = (
+            product.characteristics.filter(status=True)
+            .select_related("characteristic__chr_unit", "unit", "value_reference")
+            .order_by("id")
+        )
 
         for item in characteristics:
             characteristic = item.characteristic
@@ -27,9 +29,7 @@ class ProductCharacteristicsService:
             if not description:
                 continue
 
-            name = ProductNameService.translated(
-                characteristic, "chr_name", language
-            )
+            name = ProductNameService.translated(characteristic, "chr_name", language)
             value = ProductNameService.characteristic_values_for_item(item, language)
             if not value:
                 continue

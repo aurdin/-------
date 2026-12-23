@@ -216,6 +216,7 @@ class CartServicesTests(TestCase):
         self.assertIsNone(
             free_cart.customer,
         )
+
     # ------------------------------------------------------------------
     # promote_guest_cart_to_customer
     # ------------------------------------------------------------------
@@ -344,7 +345,7 @@ class CartServicesTests(TestCase):
             promote_guest_cart_to_customer(
                 cart,
                 customer,
-            )   
+            )
 
     def test_promote_when_customer_already_has_cart_raises_error(self):
         customer = self.create_user(
@@ -878,4 +879,3 @@ class CartServicesTests(TestCase):
             ).count(),
             1,
         )
-

@@ -285,4 +285,3 @@ class StockService:
         StockService._update_status_locked(stock)
 
         return stock
-

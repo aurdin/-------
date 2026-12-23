@@ -82,6 +82,8 @@ class OrderDetailView(generics.RetrieveAPIView):
         return Order.objects.filter(customer=self.request.user).prefetch_related(
             "items"
         )
+
+
 class OrderStatusView(APIView):
     permission_classes = (IsAdminUser,)
 

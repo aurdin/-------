@@ -12,4 +12,3 @@ urlpatterns = [
         name="cart-item-detail",
     ),
 ]
-

@@ -175,4 +175,3 @@ class CustomerAddressModelTests(APITestCase):
             str(address),
             f"Customer address #{address.pk} — addressuser",
         )
-

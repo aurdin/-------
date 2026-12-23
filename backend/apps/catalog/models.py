@@ -7,7 +7,11 @@ from django.db.models import Prefetch
 from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.services.codes import generate_code
-from apps.directory.characteristics.models import Characteristic, CharacteristicValue, Unit
+from apps.directory.characteristics.models import (
+    Characteristic,
+    CharacteristicValue,
+    Unit,
+)
 from apps.directory.common.models import (
     Brand,
     Category,
@@ -21,11 +25,10 @@ from apps.directory.common.models import (
     TypeModel,
 )
 
+
 # Перечень продуктов
 class Product(models.Model):
-    NAME_FIELDS = tuple(
-        f"prd_name_{language}" for language in ("en", "ru", "uk")
-    )
+    NAME_FIELDS = tuple(f"prd_name_{language}" for language in ("en", "ru", "uk"))
     DESCRIPTION_FIELDS = tuple(
         f"prd_description_{language}" for language in ("en", "ru", "uk")
     )
@@ -34,15 +37,27 @@ class Product(models.Model):
     )
     NAME_INPUT_FIELDS = frozenset(
         (
-            "group", "group_id", "type", "type_id", "type_model", "type_model_id",
-            "execution", "execution_id", "protection_degree",
-            "protection_degree_id", "color", "color_id", "supply_variant",
-            "supply_variant_id", "brand", "brand_id", "series", "series_id",
+            "group",
+            "group_id",
+            "type",
+            "type_id",
+            "type_model",
+            "type_model_id",
+            "execution",
+            "execution_id",
+            "protection_degree",
+            "protection_degree_id",
+            "color",
+            "color_id",
+            "supply_variant",
+            "supply_variant_id",
+            "brand",
+            "brand_id",
+            "series",
+            "series_id",
         )
     )
-    CLASSIFIER_FIELDS = NAME_INPUT_FIELDS | frozenset(
-        ("category", "category_id")
-    )
+    CLASSIFIER_FIELDS = NAME_INPUT_FIELDS | frozenset(("category", "category_id"))
     CLASSIFIER_ID_FIELDS = frozenset(
         field for field in CLASSIFIER_FIELDS if field.endswith("_id")
     )
@@ -50,15 +65,19 @@ class Product(models.Model):
         NAME_FIELDS + DESCRIPTION_FIELDS + CHARACTERISTICS_FIELDS
     )
 
-    prd_code = models.CharField(
-        _("Code"), max_length=20, unique=True, editable=False
-    )
+    prd_code = models.CharField(_("Code"), max_length=20, unique=True, editable=False)
     prd_article = models.CharField(_("Article"), max_length=255, unique=True)
     category = models.ForeignKey(
-        Category, on_delete=models.PROTECT, related_name="products", verbose_name=_("Category")
+        Category,
+        on_delete=models.PROTECT,
+        related_name="products",
+        verbose_name=_("Category"),
     )
     group = models.ForeignKey(
-        Group, on_delete=models.PROTECT, related_name="products", verbose_name=_("Group")
+        Group,
+        on_delete=models.PROTECT,
+        related_name="products",
+        verbose_name=_("Group"),
     )
     brand = models.ForeignKey(
         Brand,
@@ -173,11 +192,11 @@ class Product(models.Model):
             generated_fields = set()
             if requested_fields & (self.NAME_INPUT_FIELDS | set(self.NAME_FIELDS)):
                 generated_fields.update(self.NAME_FIELDS)
-            if requested_fields & (self.CLASSIFIER_FIELDS | set(self.DESCRIPTION_FIELDS)):
+            if requested_fields & (
+                self.CLASSIFIER_FIELDS | set(self.DESCRIPTION_FIELDS)
+            ):
                 generated_fields.update(self.DESCRIPTION_FIELDS)
-            generated_fields.update(
-                requested_fields & set(self.CHARACTERISTICS_FIELDS)
-            )
+            generated_fields.update(requested_fields & set(self.CHARACTERISTICS_FIELDS))
             generated_fields = tuple(
                 field
                 for field in (
@@ -200,9 +219,7 @@ class Product(models.Model):
 
     def _generated_fields_for_changes(self):
         all_generated_fields = (
-            self.NAME_FIELDS
-            + self.DESCRIPTION_FIELDS
-            + self.CHARACTERISTICS_FIELDS
+            self.NAME_FIELDS + self.DESCRIPTION_FIELDS + self.CHARACTERISTICS_FIELDS
         )
         if self._state.adding or not hasattr(self, "_generated_snapshot"):
             return all_generated_fields
@@ -255,7 +272,6 @@ class Product(models.Model):
             self._refresh_generated_snapshot()
         else:
             self._refresh_generated_snapshot(fields)
-
 
     def populate_generated_fields(self, fields, description_classifiers=None):
         fields = set(fields)
@@ -343,6 +359,7 @@ class Product(models.Model):
     def article(self):
         return self.prd_article
 
+
 # Фотографии продуктов
 class ProductImage(models.Model):
     product = models.ForeignKey(
@@ -381,7 +398,12 @@ class ProductImage(models.Model):
 
 class ProductNameRule(models.Model):
     pnr_code = models.CharField(
-        _("Code"), max_length=20, unique=True, editable=False, null=True, blank=True,
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+        null=True,
+        blank=True,
     )
     group = models.OneToOneField(
         Group,
@@ -482,10 +504,7 @@ class ProductNameRuleComponent(models.Model):
             models.CheckConstraint(
                 condition=(
                     models.Q(component="", characteristic__isnull=False)
-                    | (
-                        ~models.Q(component="")
-                        & models.Q(characteristic__isnull=True)
-                    )
+                    | (~models.Q(component="") & models.Q(characteristic__isnull=True))
                 ),
                 name="ck_name_rule_component_xor",
             ),
@@ -495,7 +514,11 @@ class ProductNameRuleComponent(models.Model):
         super().clean()
         if bool(self.component) == bool(self.characteristic_id):
             raise ValidationError(
-                {"component": _("Select either a standard component or a characteristic.")}
+                {
+                    "component": _(
+                        "Select either a standard component or a characteristic."
+                    )
+                }
             )
 
     def __str__(self):
@@ -572,8 +595,12 @@ class ProductCharacteristic(models.Model):
     VALUE_TYPE_CHOICES = Characteristic.VALUE_TYPE_CHOICES
 
     phr_code = models.CharField(
-        _("Code"), max_length=20, unique=True, editable=False,
-        null=True, blank=True,
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+        null=True,
+        blank=True,
     )
     product = models.ForeignKey(
         Product,
@@ -637,9 +664,7 @@ class ProductCharacteristic(models.Model):
             "reference": self.value_reference_id,
         }
         expected = (
-            self.characteristic.chr_value_type
-            if self.characteristic_id
-            else None
+            self.characteristic.chr_value_type if self.characteristic_id else None
         )
         if expected not in field_by_type:
             raise ValidationError(

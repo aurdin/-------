@@ -190,4 +190,3 @@ class StockPlaceOrderView(StockOperationView):
 
 class StockShipFromSupplierView(StockOperationView):
     operation = "ship_from_supplier"
-

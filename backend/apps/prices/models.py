@@ -1,16 +1,17 @@
 # Спсок таблиц приложения "Цены" (backend/apps/prices/models.py):
-    # Prises (prices_prices) - Цены товаров
-    # Promotion (prices_promotion) - Акции
-    # PromotionTarget (prices_promotion_target) - Целевые объекты акций
-    # OrderDiscountSchedule (prices_order_discount_schedule) - Наборы постоянных и срочных скидок от суммы заказа
-    # OrderDiscountTier (prices_order_discount_tier) - Ступени скидок в зависимости от суммы заказа
-    # Currency (prices_currency) - Валюты
+# Prises (prices_prices) - Цены товаров
+# Promotion (prices_promotion) - Акции
+# PromotionTarget (prices_promotion_target) - Целевые объекты акций
+# OrderDiscountSchedule (prices_order_discount_schedule) - Наборы постоянных и срочных скидок от суммы заказа
+# OrderDiscountTier (prices_order_discount_tier) - Ступени скидок в зависимости от суммы заказа
+# Currency (prices_currency) - Валюты
 
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Trim, Upper
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
 
 # Цены товаров в базе данных. Каждая запись содержит артикул товара, цену, статус, даты действия и информацию о создании и обновлении записи.
 class Prices(models.Model):
@@ -20,19 +21,33 @@ class Prices(models.Model):
         unique=True,
         editable=False,
     )
-    article = models.CharField(max_length=255, verbose_name=_("Article")) # Артикул товара
+    article = models.CharField(
+        max_length=255, verbose_name=_("Article")
+    )  # Артикул товара
     article_key = models.GeneratedField(
         expression=Upper(Trim("article")),
         output_field=models.CharField(max_length=255),
         db_persist=True,
         verbose_name=_("Normalized article"),
-    ) # Артикул товара в верхнем регистре без пробелов
-    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name=_("Base price (UAH)")) # Цена товара
-    status = models.BooleanField(default=True, verbose_name=_("Status")) # Статус записи
-    valid_from = models.DateField(default=timezone.localdate, verbose_name=_("Valid from")) # Дата начала действия
-    valid_to = models.DateField(null=True, blank=True, verbose_name=_("Valid to")) # Дата окончания действия
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at")) # Дата создания
-    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at")) # Дата обновления
+    )  # Артикул товара в верхнем регистре без пробелов
+    amount = models.DecimalField(
+        max_digits=12, decimal_places=2, verbose_name=_("Base price (UAH)")
+    )  # Цена товара
+    status = models.BooleanField(
+        default=True, verbose_name=_("Status")
+    )  # Статус записи
+    valid_from = models.DateField(
+        default=timezone.localdate, verbose_name=_("Valid from")
+    )  # Дата начала действия
+    valid_to = models.DateField(
+        null=True, blank=True, verbose_name=_("Valid to")
+    )  # Дата окончания действия
+    created_at = models.DateTimeField(
+        auto_now_add=True, verbose_name=_("Created at")
+    )  # Дата создания
+    updated_at = models.DateTimeField(
+        auto_now=True, verbose_name=_("Updated at")
+    )  # Дата обновления
     created_by = models.ForeignKey(
         "auth.User",
         on_delete=models.SET_NULL,
@@ -40,7 +55,7 @@ class Prices(models.Model):
         blank=True,
         related_name="created_base_prices",
         verbose_name=_("Created by"),
-    ) # Автор создания записи
+    )  # Автор создания записи
     updated_by = models.ForeignKey(
         "auth.User",
         on_delete=models.SET_NULL,
@@ -48,7 +63,7 @@ class Prices(models.Model):
         blank=True,
         related_name="updated_base_prices",
         verbose_name=_("Updated by"),
-    ) # Автор обновления записи
+    )  # Автор обновления записи
 
     class Meta:
         db_table = "prices_prices"
@@ -90,14 +105,21 @@ class Prices(models.Model):
     def save(self, *args, **kwargs):
         if not self.prs_code:
             from apps.catalog.services.codes import generate_code
+
             self.prs_code = generate_code(type(self), "prs_code")
         if self.pk:
-            original = type(self)._base_manager.filter(pk=self.pk).values(
-                "article", "amount", "valid_from", "valid_to"
-            ).first()
+            original = (
+                type(self)
+                ._base_manager.filter(pk=self.pk)
+                .values("article", "amount", "valid_from", "valid_to")
+                .first()
+            )
             if original:
                 immutable_fields = ("article", "amount", "valid_from", "valid_to")
-                if any(original[field] != getattr(self, field) for field in immutable_fields):
+                if any(
+                    original[field] != getattr(self, field)
+                    for field in immutable_fields
+                ):
                     raise ValidationError(
                         "Артикул, цена и даты действия существующей записи неизменяемы."
                     )
@@ -106,6 +128,7 @@ class Prices(models.Model):
 
     def __str__(self):
         return f"{self.article} — {self.amount} UAH"
+
 
 # Акции в базе данных. Каждая запись содержит код, название, описание, процент скидки, статус, информацию о применении других скидок, даты действия и информацию о создании и обновлении записи.
 class Promotion(models.Model):
@@ -128,7 +151,9 @@ class Promotion(models.Model):
         default=True,
         verbose_name=_("Other discounts apply"),
     )
-    valid_from = models.DateField(default=timezone.localdate, verbose_name=_("Valid from"))
+    valid_from = models.DateField(
+        default=timezone.localdate, verbose_name=_("Valid from")
+    )
     valid_to = models.DateField(null=True, blank=True, verbose_name=_("Valid to"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
@@ -175,13 +200,22 @@ class Promotion(models.Model):
     def clean(self):
         super().clean()
         if self.discount_percent is None:
-            raise ValidationError({"discount_percent": _("Discount percent is required.")})
+            raise ValidationError(
+                {"discount_percent": _("Discount percent is required.")}
+            )
         if self.discount_percent <= 0 or self.discount_percent > 100:
-            raise ValidationError({"discount_percent": _("Discount must be greater than 0 and no more than 100 percent.")})
+            raise ValidationError(
+                {
+                    "discount_percent": _(
+                        "Discount must be greater than 0 and no more than 100 percent."
+                    )
+                }
+            )
 
     def save(self, *args, **kwargs):
         if not self.prm_code:
             from apps.catalog.services.codes import generate_code
+
             self.prm_code = generate_code(self.__class__, "prm_code")
         self.full_clean()
         return super().save(*args, **kwargs)
@@ -199,6 +233,7 @@ class Promotion(models.Model):
 
     def __str__(self):
         return self.name
+
 
 # Целевые объекты акций в базе данных. Каждая запись содержит ссылку на акцию, артикул товара, категорию, группу, тип или цвет, и информацию о создании и обновлении записи.
 class PromotionTarget(models.Model):
@@ -347,12 +382,15 @@ class PromotionTarget(models.Model):
         )
         if sum(scopes) != 1:
             raise ValidationError(
-                _("Choose exactly one promotion target: article, category, group, type, or color.")
+                _(
+                    "Choose exactly one promotion target: article, category, group, type, or color."
+                )
             )
 
     def save(self, *args, **kwargs):
         if not self.pmt_code:
             from apps.catalog.services.codes import generate_code
+
             self.pmt_code = generate_code(type(self), "pmt_code")
         self.full_clean()
         return super().save(*args, **kwargs)
@@ -360,6 +398,7 @@ class PromotionTarget(models.Model):
     def __str__(self):
         target = self.article or self.category or self.group or self.type or self.color
         return f"{self.promotion}: {target}"
+
 
 # Наборы постоянных и срочных скидок от суммы заказа в базе данных. Каждая запись содержит код, название, описание, статус, информацию о применении других скидок, даты действия и информацию о создании и обновлении записи.
 class OrderDiscountSchedule(models.Model):
@@ -416,12 +455,14 @@ class OrderDiscountSchedule(models.Model):
     def save(self, *args, **kwargs):
         if not self.ods_code:
             from apps.catalog.services.codes import generate_code
+
             self.ods_code = generate_code(self.__class__, "ods_code")
         self.full_clean()
         return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
+
 
 # Ступени скидок в зависимости от суммы заказа в базе данных. Каждая запись содержит ссылку на набор скидок, минимальную сумму заказа, максимальную сумму заказа (исключительно), процент скидки и информацию о создании и обновлении записи.
 class OrderDiscountTier(models.Model):
@@ -491,13 +532,21 @@ class OrderDiscountTier(models.Model):
             and self.max_order_amount <= self.min_order_amount
         ):
             raise ValidationError(
-                {"max_order_amount": _("The upper order amount must be greater than the minimum.")}
+                {
+                    "max_order_amount": _(
+                        "The upper order amount must be greater than the minimum."
+                    )
+                }
             )
         if self.discount_percent is not None and (
             self.discount_percent <= 0 or self.discount_percent > 100
         ):
             raise ValidationError(
-                {"discount_percent": _("Discount must be greater than 0 and no more than 100 percent.")}
+                {
+                    "discount_percent": _(
+                        "Discount must be greater than 0 and no more than 100 percent."
+                    )
+                }
             )
         if self.schedule_id and self.min_order_amount is not None:
             overlapping = type(self)._default_manager.filter(
@@ -521,6 +570,7 @@ class OrderDiscountTier(models.Model):
     def save(self, *args, **kwargs):
         if not self.odt_code:
             from apps.catalog.services.codes import generate_code
+
             self.odt_code = generate_code(type(self), "odt_code")
         self.full_clean()
         return super().save(*args, **kwargs)
@@ -531,10 +581,8 @@ class OrderDiscountTier(models.Model):
             if self.max_order_amount is not None
             else "and above"
         )
-        return (
-            f"{self.min_order_amount} UAH {upper}: "
-            f"{self.discount_percent}%"
-        )
+        return f"{self.min_order_amount} UAH {upper}: {self.discount_percent}%"
+
 
 # Валюты в базе данных. Каждая запись содержит код, название, символ, статус активности.
 class Currency(models.Model):
@@ -561,6 +609,7 @@ class Currency(models.Model):
     def save(self, *args, **kwargs):
         if not self.cur_code:
             from apps.catalog.services.codes import generate_code
+
             self.cur_code = generate_code(type(self), "cur_code")
         return super().save(*args, **kwargs)
 
@@ -607,6 +656,7 @@ class Price(models.Model):
     def save(self, *args, **kwargs):
         if not self.prc_code:
             from apps.catalog.services.codes import generate_code
+
             self.prc_code = generate_code(type(self), "prc_code")
         return super().save(*args, **kwargs)
 
@@ -652,6 +702,7 @@ class ExchangeRate(models.Model):
     def save(self, *args, **kwargs):
         if not self.exr_code:
             from apps.catalog.services.codes import generate_code
+
             self.exr_code = generate_code(type(self), "exr_code")
         return super().save(*args, **kwargs)
 
@@ -701,5 +752,6 @@ class Discount(models.Model):
     def save(self, *args, **kwargs):
         if not self.dsc_code:
             from apps.catalog.services.codes import generate_code
+
             self.dsc_code = generate_code(type(self), "dsc_code")
         return super().save(*args, **kwargs)

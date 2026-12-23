@@ -15,7 +15,9 @@ class CharacteristicValueSelect(forms.Select):
         }
         super().__init__(**kwargs)
 
-    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+    def create_option(
+        self, name, value, label, selected, index, subindex=None, attrs=None
+    ):
         option = super().create_option(
             name, value, label, selected, index, subindex=subindex, attrs=attrs
         )
@@ -30,7 +32,9 @@ class CharacteristicUnitSelect(forms.Select):
         self.unit_ids = {str(key): str(value or "") for key, value in unit_ids.items()}
         super().__init__(**kwargs)
 
-    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+    def create_option(
+        self, name, value, label, selected, index, subindex=None, attrs=None
+    ):
         option = super().create_option(
             name, value, label, selected, index, subindex=subindex, attrs=attrs
         )
@@ -74,11 +78,11 @@ class ProductCharacteristicAdminForm(forms.ModelForm):
         units = Unit.objects.filter(unt_status=True).order_by("unt_name")
         self.fields["unit"].queryset = units
         characteristic_field = self.fields["characteristic"]
-        unit_ids = dict(
-            characteristic_field.queryset.values_list("pk", "chr_unit_id")
-        )
+        unit_ids = dict(characteristic_field.queryset.values_list("pk", "chr_unit_id"))
         characteristic_wrapper = characteristic_field.widget
-        characteristic_widget = getattr(characteristic_wrapper, "widget", characteristic_wrapper)
+        characteristic_widget = getattr(
+            characteristic_wrapper, "widget", characteristic_wrapper
+        )
         characteristic_widget = CharacteristicUnitSelect(
             unit_ids,
             attrs=characteristic_widget.attrs.copy(),
@@ -179,11 +183,15 @@ class ProductCharacteristicAdminForm(forms.ModelForm):
             else:
                 self.add_error(
                     "value",
-                    _("The selected value must represent true or false for this characteristic."),
+                    _(
+                        "The selected value must represent true or false for this characteristic."
+                    ),
                 )
         elif value_type == "reference":
             self.instance.value_reference = selected_value
         else:
-            self.add_error("characteristic", _("Unsupported characteristic value type."))
+            self.add_error(
+                "characteristic", _("Unsupported characteristic value type.")
+            )
 
         return cleaned_data

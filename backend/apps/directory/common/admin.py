@@ -27,7 +27,8 @@ from .models import (
     TypeModel,
     Execution,
     SupplyVariant,
-) 
+)
+
 
 # 1. Справочник категорий
 @admin.register(Category)
@@ -60,6 +61,7 @@ class GroupAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     search_fields = ("grp_code", "grp_name", "grp_description")
     ordering = ("grp_name",)
 
+
 # 3. Справочник брендов
 @admin.register(Brand)
 class BrandAdmin(DirectoryExportAdminMixin, TranslationAdmin):
@@ -82,7 +84,7 @@ class BrandAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     ordering = ("brd_name",)
 
 
- # 4. Справочник серий
+# 4. Справочник серий
 @admin.register(Series)
 class SeriesAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     form = SeriesForm
@@ -135,10 +137,10 @@ class ProtectionDegreeAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "ptd_name",
         "ptd_description",
     )
-    ordering = ("ptd_name",)  
+    ordering = ("ptd_name",)
 
 
- # 7. Справочник цветов
+# 7. Справочник цветов
 @admin.register(Color)
 class ColorAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     form = ColorForm
@@ -154,7 +156,8 @@ class ColorAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "clr_name",
         "clr_description",
     )
-    ordering = ("clr_name",)      
+    ordering = ("clr_name",)
+
 
 # 8. Справочник моделей типов
 @admin.register(TypeModel)
@@ -191,7 +194,7 @@ class ExecutionAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "exc_name",
         "exc_description",
     )
-    ordering = ("exc_name",) 
+    ordering = ("exc_name",)
 
 
 # 10. Справочник вариантов поставки

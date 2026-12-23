@@ -31,13 +31,22 @@ class ProductImportService:
                         else:
                             updated += 1
                     except Exception as exc:
-                        detail = "; ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
+                        detail = (
+                            "; ".join(exc.messages)
+                            if isinstance(exc, ValidationError)
+                            else str(exc)
+                        )
                         errors.append({"row": row_number, "message": detail})
                         if len(errors) > cls.MAX_ERRORS:
                             raise ProductImportCancelled
         except ProductImportCancelled:
             return {"created": 0, "updated": 0, "errors": errors, "cancelled": True}
-        return {"created": created, "updated": updated, "errors": errors, "cancelled": False}
+        return {
+            "created": created,
+            "updated": updated,
+            "errors": errors,
+            "cancelled": False,
+        }
 
     @staticmethod
     def _import_row(row):
@@ -48,14 +57,22 @@ class ProductImportService:
         article = str(raw_article).strip() if raw_article is not None else ""
 
         code_match = Product.objects.filter(prd_code=code).first() if code else None
-        article_match = Product.objects.filter(prd_article=article).first() if article else None
+        article_match = (
+            Product.objects.filter(prd_article=article).first() if article else None
+        )
 
         if code and code_match and article_match and code_match.pk != article_match.pk:
-            raise ValidationError("prd_code and prd_article identify different products.")
+            raise ValidationError(
+                "prd_code and prd_article identify different products."
+            )
         if code and article_match and not code_match:
-            raise ValidationError("The article already belongs to a product with a different code.")
+            raise ValidationError(
+                "The article already belongs to a product with a different code."
+            )
         if not code and article_match:
-            raise ValidationError("The article already exists; a row without prd_code is skipped.")
+            raise ValidationError(
+                "The article already exists; a row without prd_code is skipped."
+            )
 
         instance = code_match
         action = "update" if instance else "create"

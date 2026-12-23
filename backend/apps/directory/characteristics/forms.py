@@ -3,6 +3,7 @@ from apps.directory.forms import UniqueTranslatedNameForm
 from .models import Characteristic, CharacteristicGroup, Unit, CharacteristicValue
 from django import forms
 
+
 class CharacteristicGroupForm(UniqueTranslatedNameForm):
     name_fields = ("chg_name_ru", "chg_name_uk")
     duplicate_message = _("A characteristic group with this name already exists.")
@@ -35,9 +36,11 @@ class CharacteristicForm(UniqueTranslatedNameForm):
             return cleaned_data
 
         new_value_type = cleaned_data.get("chr_value_type")
-        old_value_type = Characteristic.objects.filter(pk=self.instance.pk).values_list(
-            "chr_value_type", flat=True
-        ).first()
+        old_value_type = (
+            Characteristic.objects.filter(pk=self.instance.pk)
+            .values_list("chr_value_type", flat=True)
+            .first()
+        )
         if new_value_type != old_value_type:
             from apps.catalog.models import ProductCharacteristic
 
@@ -46,9 +49,12 @@ class CharacteristicForm(UniqueTranslatedNameForm):
             ).exists():
                 self.add_error(
                     "chr_value_type",
-                    _("The value type cannot be changed while products use this characteristic."),
+                    _(
+                        "The value type cannot be changed while products use this characteristic."
+                    ),
                 )
         return cleaned_data
+
 
 class CharacteristicValueForm(forms.ModelForm):
     name_fields = ("cv_value_en", "cv_value_ru", "cv_value_uk")

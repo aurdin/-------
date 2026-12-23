@@ -76,15 +76,13 @@ def create_order_from_cart(
                 rate=calculated["exchange_rate"].rate,
             ).quantize(Decimal("0.01"))
 
-        item_total = (
-            unit_price * cart_item.quantity
-        ).quantize(Decimal("0.01"))
+        item_total = (unit_price * cart_item.quantity).quantize(Decimal("0.01"))
 
         subtotal += item_total
 
-        product_discount_total += (
-            discount_amount * cart_item.quantity
-        ).quantize(Decimal("0.01"))
+        product_discount_total += (discount_amount * cart_item.quantity).quantize(
+            Decimal("0.01")
+        )
 
         calculated_items.append(
             {
@@ -93,9 +91,7 @@ def create_order_from_cart(
                 "discount": discount_amount,
                 "total": item_total,
             }
-        )        
-
-        
+        )
 
     order_discount = order_data.get(
         "order_discount",

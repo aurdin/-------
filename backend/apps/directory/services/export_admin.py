@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
 
-from openpyxl.utils.exceptions import InvalidFileException # type: ignore
+from openpyxl.utils.exceptions import InvalidFileException  # type: ignore
 
 from .export import DirectoryExportService
 from .import_service import DirectoryImportService
@@ -29,7 +29,11 @@ class DirectoryExportAdminMixin:
 
     def changelist_view(self, request, extra_context=None):
         action = request.POST.get("action")
-        if action in ("action_export_to_excel", "action_import_from_excel", "action_truncate_table"):
+        if action in (
+            "action_export_to_excel",
+            "action_import_from_excel",
+            "action_truncate_table",
+        ):
             handler = getattr(self, action)
             return handler(request, None)
         return super().changelist_view(request, extra_context)
@@ -86,23 +90,18 @@ class DirectoryExportAdminMixin:
         return custom_urls + urls
 
     def export_to_excel(self, request):
-        output = DirectoryExportService.export(
-            self.model.objects.all()
-        )
+        output = DirectoryExportService.export(self.model.objects.all())
 
         filename = f"{self.model._meta.model_name}s.xlsx"
 
         response = HttpResponse(
             output.getvalue(),
             content_type=(
-                "application/vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             ),
         )
 
-        response["Content-Disposition"] = (
-            f'attachment; filename="{filename}"'
-        )
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
 
         return response
 
@@ -121,9 +120,7 @@ class DirectoryExportAdminMixin:
                 )
 
                 if not data:
-                    raise ValidationError(
-                        _("The Excel file contains no data rows.")
-                    )
+                    raise ValidationError(_("The Excel file contains no data rows."))
 
                 prepared_rows = DirectoryImportService.prepare_rows(
                     self.model,
@@ -135,22 +132,13 @@ class DirectoryExportAdminMixin:
                     prepared_rows,
                 )
 
-                created = sum(
-                    result["action"] == "create"
-                    for result in results
-                )
+                created = sum(result["action"] == "create" for result in results)
 
-                updated = sum(
-                    result["action"] == "update"
-                    for result in results
-                )
+                updated = sum(result["action"] == "update" for result in results)
 
                 messages.success(
                     request,
-                    _(
-                        "Import completed. Created: %(created)s; "
-                        "updated: %(updated)s."
-                    )
+                    _("Import completed. Created: %(created)s; updated: %(updated)s.")
                     % {
                         "created": created,
                         "updated": updated,
@@ -196,9 +184,7 @@ class DirectoryExportAdminMixin:
 
             table = self.model._meta.db_table
             with connection.cursor() as cursor:
-                cursor.execute(
-                    f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE'
-                )
+                cursor.execute(f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE')
 
             for field in self.model._meta.concrete_fields:
                 if field.name.endswith("_code"):
@@ -231,19 +217,10 @@ class DirectoryExportAdminMixin:
         )
 
     def _get_export_url_name(self):
-        return (
-            f"{self.model._meta.app_label}_"
-            f"{self.model._meta.model_name}_export"
-        )
+        return f"{self.model._meta.app_label}_{self.model._meta.model_name}_export"
 
     def _get_import_url_name(self):
-        return (
-            f"{self.model._meta.app_label}_"
-            f"{self.model._meta.model_name}_import"
-        )
+        return f"{self.model._meta.app_label}_{self.model._meta.model_name}_import"
 
     def _get_truncate_url_name(self):
-        return (
-            f"{self.model._meta.app_label}_"
-            f"{self.model._meta.model_name}_truncate"
-        )
+        return f"{self.model._meta.app_label}_{self.model._meta.model_name}_truncate"

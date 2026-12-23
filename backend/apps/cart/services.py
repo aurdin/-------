@@ -59,7 +59,6 @@ def get_current_cart(request):
 
 
 @transaction.atomic
-
 def promote_guest_cart_to_customer(cart, customer):
     if cart.customer_id is not None:
         raise ValueError("Cart already belongs to a customer.")
@@ -163,4 +162,3 @@ def attach_guest_cart_to_customer(session_key, customer):
         guest_cart,
         customer,
     )
-

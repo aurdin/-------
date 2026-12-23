@@ -106,7 +106,7 @@ class CheckoutTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertIn("currency", response.data) 
+        self.assertIn("currency", response.data)
 
     def test_checkout_rejects_invalid_currency(self):
         response = self.client.post(
@@ -238,7 +238,7 @@ class CheckoutTests(TestCase):
 
         self.assertEqual(cart.status, CartStatus.FREE)
         self.assertIsNone(cart.session_key)
-        self.assertIsNone(cart.customer_id)        
+        self.assertIsNone(cart.customer_id)
 
     def test_checkout_requires_customer_name(self):
         cart = Cart.objects.create(
@@ -265,4 +265,4 @@ class CheckoutTests(TestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, 400)        
+        self.assertEqual(response.status_code, 400)

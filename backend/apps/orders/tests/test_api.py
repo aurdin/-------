@@ -389,7 +389,6 @@ class OrderAPITest(TestCase):
 
         cart.refresh_from_db()
 
-
         self.assertIsNone(cart.session_key)
         self.assertEqual(
             cart.status,
@@ -439,7 +438,7 @@ class OrderAPITest(TestCase):
             Order.objects.filter(
                 customer=self.user,
             ).exists()
-        ) 
+        )
 
     def test_checkout_rejects_excessive_discounts(self):
         """Checkout отклоняет скидки, превышающие остаток заказа."""
@@ -496,11 +495,7 @@ class OrderAPITest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.data,
-            {
-                "detail": (
-                    "Order discounts exceed the remaining order amount."
-                )
-            },
+            {"detail": ("Order discounts exceed the remaining order amount.")},
         )
 
         self.assertFalse(
@@ -578,7 +573,7 @@ class OrderAPITest(TestCase):
         self.assertEqual(
             order.total,
             Decimal("180.00"),
-        ) 
+        )
 
     def test_checkout_applies_promotion_discount(self):
         """Checkout применяет допустимую скидку по акции."""
@@ -649,7 +644,7 @@ class OrderAPITest(TestCase):
         self.assertEqual(
             order.total,
             Decimal("170.00"),
-        ) 
+        )
 
     def test_checkout_allows_discounts_equal_to_remaining_amount(self):
         """Checkout допускает скидки, полностью обнуляющие сумму заказа."""
@@ -724,6 +719,7 @@ class OrderAPITest(TestCase):
             order.total,
             Decimal("0.00"),
         )
+
     def test_checkout_rejects_negative_order_discount(self):
         """Checkout отклоняет отрицательную скидку заказа."""
         Price.objects.create(
@@ -1296,4 +1292,4 @@ class OrderAPITest(TestCase):
             },
         )
 
-        self.assertFalse(Order.objects.filter(customer=self.user).exists())            
+        self.assertFalse(Order.objects.filter(customer=self.user).exists())

@@ -147,4 +147,3 @@ class CustomerProfileAPITests(APITestCase):
             self.profile.updated_at,
             original_updated_at,
         )
-

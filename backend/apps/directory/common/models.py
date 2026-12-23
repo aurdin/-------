@@ -39,7 +39,6 @@ class Category(models.Model):
         auto_now=True,
     )
 
-
     class Meta:
         db_table = "common_category"
         ordering = ("cat_name",)

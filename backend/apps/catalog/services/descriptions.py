@@ -27,15 +27,12 @@ class ProductDescriptionService:
     @classmethod
     def get_classifiers(cls):
         classifiers = tuple(
-            ProductDescriptionRuleComponent.objects.filter(
-                rule__rule_key="default"
-            )
+            ProductDescriptionRuleComponent.objects.filter(rule__rule_key="default")
             .order_by("position", "pk")
             .values_list("classifier", flat=True)
         )
-        if (
-            len(classifiers) != len(cls.DESCRIPTION_FIELDS)
-            or set(classifiers) != set(cls.DESCRIPTION_FIELDS)
+        if len(classifiers) != len(cls.DESCRIPTION_FIELDS) or set(classifiers) != set(
+            cls.DESCRIPTION_FIELDS
         ):
             raise ImproperlyConfigured(
                 "The product description rule must contain every classifier once."

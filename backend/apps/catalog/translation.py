@@ -1,4 +1,5 @@
 """Переводы товарных полей каталога."""
+
 from modeltranslation.translator import TranslationOptions, register  # type: ignore
 
 from .models import Product

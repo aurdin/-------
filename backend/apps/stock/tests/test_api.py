@@ -492,6 +492,7 @@ class StockAPITestCase(APITestCase):
             self.stock.quantity_available,
             Decimal("10.000"),
         )
+
     def test_release_insufficient_reserved_stock(self):
         StockService.reserve(
             self.stock.id,
@@ -513,7 +514,6 @@ class StockAPITestCase(APITestCase):
             response.status_code,
             status.HTTP_409_CONFLICT,
         )
-
 
     def test_sell_insufficient_reserved_stock(self):
         StockService.reserve(
@@ -537,7 +537,6 @@ class StockAPITestCase(APITestCase):
             status.HTTP_409_CONFLICT,
         )
 
-
     def test_receive_insufficient_incoming(self):
         self.stock.quantity_incoming = Decimal("5.000")
         self.stock.save(
@@ -559,7 +558,6 @@ class StockAPITestCase(APITestCase):
             response.status_code,
             status.HTTP_409_CONFLICT,
         )
-
 
     def test_ship_from_supplier_insufficient_on_order(self):
         StockService.place_order(
@@ -583,7 +581,6 @@ class StockAPITestCase(APITestCase):
             status.HTTP_409_CONFLICT,
         )
 
-
     def test_adjustment_insufficient_stock(self):
         response = self.client.post(
             reverse(
@@ -600,7 +597,6 @@ class StockAPITestCase(APITestCase):
             response.status_code,
             status.HTTP_409_CONFLICT,
         )
-
 
     def test_operation_stock_not_found_for_all_operations(self):
         operations = (

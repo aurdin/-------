@@ -41,9 +41,7 @@ class ProductBulkWriteTests(SimpleTestCase):
             products,
             batch_size=25,
         )
-        manager.db_manager.return_value.filter.assert_called_once_with(
-            pk__in=[11, 12]
-        )
+        manager.db_manager.return_value.filter.assert_called_once_with(pk__in=[11, 12])
         refresh_products.assert_called_once_with(
             manager.db_manager.return_value.filter.return_value,
             created=True,
@@ -74,7 +72,9 @@ class ProductBulkWriteTests(SimpleTestCase):
 
     @patch("apps.catalog.services.product_writes.refresh_products_after_bulk_write")
     @patch("apps.catalog.services.product_writes.transaction.atomic")
-    def test_queryset_update_refreshes_matching_products(self, atomic, refresh_products):
+    def test_queryset_update_refreshes_matching_products(
+        self, atomic, refresh_products
+    ):
         atomic.return_value = nullcontext()
         queryset = Mock()
         queryset.db = "default"

@@ -4,13 +4,14 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.catalog.services.codes import generate_code
 
+
 # Справочник групп характеристик
 class CharacteristicGroup(models.Model):
     chg_code = models.CharField(
-    _("Code"),
-    max_length=20,
-    unique=True,
-    editable=False,
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
     )
 
     chg_name = models.CharField(
@@ -64,8 +65,6 @@ class CharacteristicGroup(models.Model):
             ),
         ]
 
-        
-
     def __str__(self):
         return self.chg_name
 
@@ -81,11 +80,11 @@ class CharacteristicGroup(models.Model):
 # Справочник единиц измерения
 class Unit(models.Model):
     unt_code = models.CharField(
-    _("Code"),
-    max_length=20,
-    unique=True,
-    editable=False,
-)
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
+    )
 
     unt_name = models.CharField(
         _("Name"),
@@ -148,7 +147,8 @@ class Unit(models.Model):
                 self.__class__,
                 "unt_code",
             )
-        super().save(*args, **kwargs) 
+        super().save(*args, **kwargs)
+
 
 # Справочник характеристик продукции
 class Characteristic(models.Model):
@@ -255,16 +255,17 @@ class Characteristic(models.Model):
             )
         super().save(*args, **kwargs)
 
+
 # Справочник значений характеристик продукции
+
 
 class CharacteristicValue(models.Model):
     cv_code = models.CharField(
-    _("Code"),
-    max_length=20,
-    unique=True,
-    editable=False,
+        _("Code"),
+        max_length=20,
+        unique=True,
+        editable=False,
     )
-
 
     cv_characteristic = models.ForeignKey(
         Characteristic,
@@ -301,7 +302,7 @@ class CharacteristicValue(models.Model):
 
     class Meta:
         db_table = "characteristics_value"
-        ordering = ("cv_characteristic", "cv_value") 
+        ordering = ("cv_characteristic", "cv_value")
         verbose_name = _("Characteristic value")
         verbose_name_plural = _("Characteristic values")
         db_table_comment = "Справочник значений характеристик продукции"

@@ -21,9 +21,7 @@ class CheckoutCalculationTest(TestCase):
         cls.currency = create_currency()
 
         cls.category = create_category(name="Для дома")
-        cls.group = create_group(
-            name="Электроустановочные изделия"
-        )
+        cls.group = create_group(name="Электроустановочные изделия")
         create_category_group(
             category=cls.category,
             group=cls.group,
@@ -124,14 +122,8 @@ class CheckoutCalculationTest(TestCase):
         promotion_discount = Decimal("50.00")
 
         product_discount_total = product_discount * quantity
-        subtotal = (
-            unit_price - product_discount
-        ) * quantity
-        total = (
-            subtotal
-            - order_discount
-            - promotion_discount
-        )
+        subtotal = (unit_price - product_discount) * quantity
+        total = subtotal - order_discount - promotion_discount
 
         self.assertEqual(
             product_discount_total,
@@ -145,4 +137,3 @@ class CheckoutCalculationTest(TestCase):
             total,
             Decimal("1650.00"),
         )
-

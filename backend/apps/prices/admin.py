@@ -21,7 +21,14 @@ from modeltranslation.admin import TranslationAdmin  # type: ignore
 
 from apps.prices.forms import PriceImportConfirmForm, PriceImportForm
 from apps.prices.import_service import WorkbookImportError, analyze_import_file
-from apps.prices.models import Prices, Promotion, PromotionTarget, OrderDiscountSchedule, OrderDiscountTier, Currency
+from apps.prices.models import (
+    Prices,
+    Promotion,
+    PromotionTarget,
+    OrderDiscountSchedule,
+    OrderDiscountTier,
+    Currency,
+)
 from apps.directory.services.export_admin import DirectoryExportAdminMixin
 
 
@@ -43,6 +50,7 @@ class TruncateTableMixin:
 
     def get_urls(self):
         from django.urls import path as url_path
+
         custom_urls = [
             url_path(
                 "truncate/",
@@ -54,12 +62,15 @@ class TruncateTableMixin:
 
     def action_truncate_table(self, request, queryset):
         return redirect(
-            reverse(f"admin:{self.model._meta.app_label}_{self.model._meta.model_name}_truncate")
+            reverse(
+                f"admin:{self.model._meta.app_label}_{self.model._meta.model_name}_truncate"
+            )
         )
 
     def truncate_table(self, request):
         if request.method == "POST":
             from django.db import connection
+
             table = self.model._meta.db_table
             with connection.cursor() as cursor:
                 cursor.execute(f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE')
@@ -76,7 +87,8 @@ class TruncateTableMixin:
 
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Clear %(model)s table") % {"model": self.model._meta.verbose_name},
+            "title": _("Clear %(model)s table")
+            % {"model": self.model._meta.verbose_name},
             "opts": self.model._meta,
             "truncate_url_name": f"admin:{self.model._meta.app_label}_{self.model._meta.model_name}_truncate",
         }
@@ -160,6 +172,7 @@ class PricesAdmin(admin.ModelAdmin):
     def truncate_table(self, request):
         if request.method == "POST":
             from django.db import connection
+
             table = self.model._meta.db_table
             with connection.cursor() as cursor:
                 cursor.execute(f'TRUNCATE TABLE "{table}" RESTART IDENTITY CASCADE')
@@ -171,7 +184,8 @@ class PricesAdmin(admin.ModelAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Clear %(model)s table") % {"model": self.model._meta.verbose_name},
+            "title": _("Clear %(model)s table")
+            % {"model": self.model._meta.verbose_name},
             "opts": self.model._meta,
             "truncate_url_name": "admin:prices_prices_truncate",
         }
@@ -266,7 +280,9 @@ class PricesAdmin(admin.ModelAdmin):
                             if not preview["can_confirm"]:
                                 confirm_form.add_error(
                                     None,
-                                    _("The file can no longer be imported. Preview it again."),
+                                    _(
+                                        "The file can no longer be imported. Preview it again."
+                                    ),
                                 )
                             else:
                                 created = 0
@@ -284,7 +300,9 @@ class PricesAdmin(admin.ModelAdmin):
                                 except ValidationError as exc:
                                     confirm_form.add_error(
                                         None,
-                                        "; ".join(str(message) for message in exc.messages),
+                                        "; ".join(
+                                            str(message) for message in exc.messages
+                                        ),
                                     )
                                 else:
                                     skipped = preview["total_rows"] - created
@@ -378,8 +396,7 @@ class PricesAdmin(admin.ModelAdmin):
         response = HttpResponse(
             output.getvalue(),
             content_type=(
-                "application/vnd.openxmlformats-officedocument."
-                "spreadsheetml.sheet"
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             ),
         )
         filename = f"base-prices-{timezone.localdate().isoformat()}.xlsx"
@@ -397,8 +414,10 @@ class PricesAdmin(admin.ModelAdmin):
 
         for row in self._iter_export_rows(queryset):
             writer.writerow(
-                value.isoformat() if isinstance(value, (date, datetime))
-                else str(value) if isinstance(value, Decimal)
+                value.isoformat()
+                if isinstance(value, (date, datetime))
+                else str(value)
+                if isinstance(value, Decimal)
                 else value
                 for value in row
             )
@@ -420,10 +439,24 @@ class PromotionTargetInline(admin.TabularInline):
 
 @admin.register(Promotion)
 class PromotionAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
-    list_display = ("prm_code", "name", "discount_percent", "allow_other_discounts", "status", "valid_from", "valid_to")
+    list_display = (
+        "prm_code",
+        "name",
+        "discount_percent",
+        "allow_other_discounts",
+        "status",
+        "valid_from",
+        "valid_to",
+    )
     list_filter = ("status",)
     search_fields = ("prm_code", "name", "description")
-    readonly_fields = ("prm_code", "created_at", "updated_at", "created_by", "updated_by")
+    readonly_fields = (
+        "prm_code",
+        "created_at",
+        "updated_at",
+        "created_by",
+        "updated_by",
+    )
     fields = (
         "prm_code",
         "name",
@@ -456,10 +489,9 @@ class OrderDiscountTierInlineFormSet(BaseInlineFormSet):
             if minimum is not None:
                 ranges.append((minimum, maximum))
         for index, (minimum_a, maximum_a) in enumerate(ranges):
-            for minimum_b, maximum_b in ranges[index + 1:]:
-                overlap = (
-                    (maximum_a is None or minimum_b < maximum_a)
-                    and (maximum_b is None or minimum_a < maximum_b)
+            for minimum_b, maximum_b in ranges[index + 1 :]:
+                overlap = (maximum_a is None or minimum_b < maximum_a) and (
+                    maximum_b is None or minimum_a < maximum_b
                 )
                 if overlap:
                     raise ValidationError(
@@ -482,13 +514,20 @@ class OrderDiscountTierInline(admin.TabularInline):
 class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, TranslationAdmin):
     list_display = ("ods_code", "name", "status", "valid_from", "valid_to")
     list_filter = ("status",)
-    search_fields = ("ods_code", "name",)
+    search_fields = (
+        "ods_code",
+        "name",
+    )
     ordering = ("-valid_from", "name")
     readonly_fields = ("ods_code", "created_at", "updated_at")
     fields = (
         "ods_code",
-        "name_ru", "name_uk", "name_en",
-        "note_ru", "note_uk", "note_en",
+        "name_ru",
+        "name_uk",
+        "name_en",
+        "note_ru",
+        "note_uk",
+        "note_en",
         "status",
         "valid_from",
         "valid_to",
@@ -496,6 +535,7 @@ class OrderDiscountScheduleAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "updated_at",
     )
     inlines = (OrderDiscountTierInline,)
+
 
 @admin.register(Currency)
 class CurrencyAdmin(TranslationAdmin):

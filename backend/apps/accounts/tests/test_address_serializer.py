@@ -77,4 +77,3 @@ class CustomerAddressSerializerTests(APITestCase):
             updated_address.updated_at,
             original_updated_at,
         )
-

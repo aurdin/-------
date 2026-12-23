@@ -90,7 +90,6 @@ class OrderStatusAPITests(APITestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, OrderStatus.CONFIRMED)
 
-    
     def test_invalid_status_transition_returns_400(self):
         order = self.create_order(
             self.customer,
@@ -141,4 +140,3 @@ class OrderStatusAPITests(APITestCase):
 
         order.refresh_from_db()
         self.assertEqual(order.status, OrderStatus.NEW)
-

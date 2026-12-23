@@ -29,5 +29,7 @@ class PriceCatalogArticleImportTests(SimpleTestCase):
             preview = analyze_csv(content)
 
         unknown_row = preview["rows"][1]
-        self.assertIn("Article was not found in the product catalog.", unknown_row["errors"])
+        self.assertIn(
+            "Article was not found in the product catalog.", unknown_row["errors"]
+        )
         self.assertEqual(preview["valid_count"], 1)

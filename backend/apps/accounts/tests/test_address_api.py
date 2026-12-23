@@ -183,4 +183,3 @@ class CustomerAddressAPITests(APITestCase):
         other_address.refresh_from_db()
 
         self.assertTrue(other_address.is_default)
-

@@ -164,4 +164,3 @@ class CustomerAddressDetailAPITests(APITestCase):
         self.assertTrue(
             CustomerAddress.objects.filter(pk=self.other_address.pk).exists()
         )
-

@@ -15,7 +15,9 @@ class PriceImportForm(forms.Form):
     def __init__(self, *args, file_format="xlsx", **kwargs):
         super().__init__(*args, **kwargs)
         self.file_format = file_format
-        self.fields["file"].label = _("Excel file") if file_format == "xlsx" else _("CSV file")
+        self.fields["file"].label = (
+            _("Excel file") if file_format == "xlsx" else _("CSV file")
+        )
         self.fields["file"].widget.attrs["accept"] = f".{file_format}"
 
     def clean_file(self):
@@ -37,7 +39,9 @@ class PriceImportConfirmForm(forms.Form):
     def __init__(self, *args, file_format="xlsx", **kwargs):
         super().__init__(*args, **kwargs)
         self.file_format = file_format
-        self.fields["file"].label = _("Excel file") if file_format == "xlsx" else _("CSV file")
+        self.fields["file"].label = (
+            _("Excel file") if file_format == "xlsx" else _("CSV file")
+        )
         self.fields["file"].widget.attrs["accept"] = f".{file_format}"
 
     def clean_file(self):

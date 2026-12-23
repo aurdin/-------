@@ -103,6 +103,7 @@ class CharacteristicAdmin(DirectoryExportAdminMixin, TranslationAdmin):
         "date_updated",
     )
 
+
 @admin.register(CharacteristicValue)
 class CharacteristicValueAdmin(DirectoryExportAdminMixin, admin.ModelAdmin):
     form = CharacteristicValueForm

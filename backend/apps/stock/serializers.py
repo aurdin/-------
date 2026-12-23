@@ -70,4 +70,3 @@ class StockAdjustmentSerializer(serializers.Serializer):
         if value == 0:
             raise serializers.ValidationError("Количество не должно быть равно нулю.")
         return value
-

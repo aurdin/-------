@@ -38,7 +38,9 @@ class GenerateCodeTests(SimpleTestCase):
         )
 
     @patch("apps.catalog.services.codes.connection")
-    def test_reset_sequence_is_ignored_for_non_postgresql_database(self, connection_mock):
+    def test_reset_sequence_is_ignored_for_non_postgresql_database(
+        self, connection_mock
+    ):
         connection_mock.vendor = "sqlite"
 
         reset_code_sequence(Product, "prd_code")

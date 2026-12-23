@@ -1,4 +1,5 @@
 """Модели связей между общими справочниками SmEl."""
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from apps.directory.characteristics.models import Characteristic
@@ -207,6 +208,7 @@ class ExecutionGroup(models.Model):
     def __str__(self):
         return f"{self.execution} — {self.group}"
 
+
 # 8. Связь цветов и групп
 class ColorGroup(models.Model):
     status = models.BooleanField(_("Status"), default=True)
@@ -283,4 +285,3 @@ class GroupCharacteristic(models.Model):
 
     def __str__(self):
         return f"{self.grp_group} — {self.grp_characteristic}"
-    

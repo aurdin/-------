@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from .models import Order, OrderStatus
 from .services import change_order_status
 
+
 # Заказ
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):

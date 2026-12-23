@@ -201,6 +201,8 @@ class CustomerAddressListView(APIView):
             CustomerAddressSerializer(address).data,
             status=status.HTTP_201_CREATED,
         )
+
+
 # ----------------------
 class CustomerAddressDetailView(APIView):
     permission_classes = [IsAuthenticated]  # noqa: RUF012
@@ -267,4 +269,3 @@ class CustomerAddressDetailView(APIView):
         return Response(
             status=status.HTTP_204_NO_CONTENT,
         )
-

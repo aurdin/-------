@@ -95,4 +95,3 @@ def create_product(*, category=None, group=None, type=None, **overrides):
         data["prd_article"] = data.pop("article")
 
     return Product.objects.create(**data)
-

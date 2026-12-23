@@ -2,13 +2,18 @@
 
 from decimal import Decimal
 
+
 class ProductNameService:
     LANGUAGES = ("en", "ru", "uk")
     NO_NAME = "Без названия"
 
     @classmethod
     def build(cls, product, language="ru"):
-        rule = getattr(product.group, "product_name_rule", None) if product.group_id else None
+        rule = (
+            getattr(product.group, "product_name_rule", None)
+            if product.group_id
+            else None
+        )
         if rule is None:
             return cls.NO_NAME
 
@@ -37,7 +42,9 @@ class ProductNameService:
     def translated(obj, field, language):
         if obj is None:
             return ""
-        return (getattr(obj, f"{field}_{language}", None) or getattr(obj, field, "") or "").strip()
+        return (
+            getattr(obj, f"{field}_{language}", None) or getattr(obj, field, "") or ""
+        ).strip()
 
     @classmethod
     def component_value(cls, product, component, language):
@@ -67,9 +74,11 @@ class ProductNameService:
     @classmethod
     def characteristic_values(cls, product, language):
         values = []
-        rows = product.characteristics.filter(status=True).select_related(
-            "characteristic__chr_unit", "unit", "value_reference"
-        ).order_by("id")
+        rows = (
+            product.characteristics.filter(status=True)
+            .select_related("characteristic__chr_unit", "unit", "value_reference")
+            .order_by("id")
+        )
         for item in rows:
             if item.value_type == "text":
                 value = item.value_text
@@ -109,11 +118,13 @@ class ProductNameService:
                 None,
             )
         else:
-            item = product.characteristics.filter(
-                characteristic_id=characteristic_id, status=True
-            ).select_related(
-                "characteristic__chr_unit", "unit", "value_reference"
-            ).first()
+            item = (
+                product.characteristics.filter(
+                    characteristic_id=characteristic_id, status=True
+                )
+                .select_related("characteristic__chr_unit", "unit", "value_reference")
+                .first()
+            )
         if item is None:
             return ""
         value = cls.characteristic_values_for_item(item, language, include_unit=False)

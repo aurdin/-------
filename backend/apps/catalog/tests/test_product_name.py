@@ -252,4 +252,3 @@ class ProductNameServiceTests(TestCase):
 
         self.assertIn("230", name)
         self.assertNotIn("230 В", name)
-

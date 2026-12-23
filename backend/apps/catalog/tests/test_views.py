@@ -121,7 +121,7 @@ class ProductListViewTests(APITestCase):
             product=self.active_product,
             characteristic=self.reference_characteristic,
             value_reference=self.reference_value,
-        )        
+        )
 
         self.inactive_product = Product.objects.create(
             article="TEST-002",
@@ -751,9 +751,7 @@ class ProductListViewTests(APITestCase):
         self.assertIn("TEST-SEARCH-IGNORE-FILTER", articles)
 
     def test_search_no_results_returns_message(self):
-               
         response = self.client.get("/api/products/?search=товар-которого-нет")
-
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["results"], [])
@@ -847,7 +845,8 @@ class ProductListViewTests(APITestCase):
         self.assertEqual(
             response.data["message"],
             "Товары не найдены.",
-        ) 
+        )
+
 
 class ProductDetailViewTests(APITestCase):
     def setUp(self):
@@ -890,7 +889,7 @@ class ProductDetailViewTests(APITestCase):
             type=self.type,
             sales_unit="шт.",
             status=False,
-        )    
+        )
 
     def test_get_active_product(self):
         response = self.client.get(f"/api/products/{self.product.id}/")
@@ -909,6 +908,7 @@ class ProductDetailViewTests(APITestCase):
         response = self.client.get("/api/products/999999/")
 
         self.assertEqual(response.status_code, 404)
+
 
 class CatalogFiltersViewTests(APITestCase):
     def setUp(self):
@@ -1084,8 +1084,8 @@ class CatalogFiltersViewTests(APITestCase):
         self.assertEqual(
             response.data["characteristics"],
             [],
-        ) 
-        
+        )
+
     def test_returns_characteristic_values(self):
         number_characteristic = Characteristic.objects.create(
             name="Ток",
@@ -1206,7 +1206,9 @@ class CatalogFiltersViewTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        characteristics = {item["name"]: item for item in response.data["characteristics"]}
+        characteristics = {
+            item["name"]: item for item in response.data["characteristics"]
+        }
 
         self.assertEqual(
             characteristics["Ток"]["values"],
@@ -1239,8 +1241,8 @@ class CatalogFiltersViewTests(APITestCase):
                 {"value": "220"},
                 {"value": "230"},
             ],
-        )  
-        
+        )
+
     def test_excludes_inactive_characteristic_values(self):
         characteristic = Characteristic.objects.create(
             name="Ток",
@@ -1287,8 +1289,7 @@ class CatalogFiltersViewTests(APITestCase):
         self.assertEqual(response.status_code, 200)
 
         characteristics = {
-            item["name"]: item
-            for item in response.data["characteristics"]
+            item["name"]: item for item in response.data["characteristics"]
         }
 
         self.assertEqual(
@@ -1296,4 +1297,4 @@ class CatalogFiltersViewTests(APITestCase):
             [
                 {"value": "16"},
             ],
-        )                                                                                       
+        )

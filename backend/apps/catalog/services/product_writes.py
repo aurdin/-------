@@ -10,9 +10,7 @@ from apps.catalog.models import Product
 
 
 ALL_GENERATED_FIELDS = (
-    Product.NAME_FIELDS
-    + Product.DESCRIPTION_FIELDS
-    + Product.CHARACTERISTICS_FIELDS
+    Product.NAME_FIELDS + Product.DESCRIPTION_FIELDS + Product.CHARACTERISTICS_FIELDS
 )
 
 

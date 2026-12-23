@@ -12,6 +12,7 @@ class OrderStatus(models.TextChoices):
     COMPLETED = "completed", _("Completed")
     CANCELLED = "cancelled", _("Cancelled")
 
+
 # Номер заказа
 class OrderNumberSequence(models.Model):
     id = models.PositiveSmallIntegerField(
@@ -36,6 +37,7 @@ class OrderNumberSequence(models.Model):
 
     def __str__(self):
         return str(self.value)
+
 
 # Заказ
 class Order(models.Model):

@@ -6,4 +6,4 @@ class CommonConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
 
     name = "apps.directory.common"
-    verbose_name =  _("Common")
+    verbose_name = _("Common")

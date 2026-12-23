@@ -18,16 +18,11 @@ class DirectoryExportService:
 
         fields = DirectoryExportService._get_export_fields(model)
 
-        worksheet.append(
-            [field["header"] for field in fields]
-        )
+        worksheet.append([field["header"] for field in fields])
 
         for obj in queryset.order_by("id"):
             worksheet.append(
-                [
-                    DirectoryExportService._get_value(obj, field)
-                    for field in fields
-                ]
+                [DirectoryExportService._get_value(obj, field) for field in fields]
             )
 
         output = BytesIO()
@@ -80,9 +75,7 @@ class DirectoryExportService:
             if related_object is None:
                 return None
 
-            return DirectoryExportService._get_related_value(
-                related_object
-            )
+            return DirectoryExportService._get_related_value(related_object)
 
         value = getattr(obj, field_name, None)
 
@@ -93,7 +86,7 @@ class DirectoryExportService:
             return value.replace(tzinfo=None)
 
         return value
-        
+
     @staticmethod
     def _get_related_value(obj):
         """Возвращает информативное значение связанного объекта."""

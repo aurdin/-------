@@ -175,7 +175,7 @@ class CartViewTests(TestCase):
         self.assertEqual(item.quantity, 5)
         self.assertEqual(second_response.data["quantity"], 5)
 
-    #--------
+    # --------
     def test_add_item_rejects_zero_quantity(self):
         response = self.client.post(
             "/api/cart/items/",
@@ -230,7 +230,8 @@ class CartViewTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(CartItem.objects.count(), 0)
-#--------
+
+    # --------
     def test_guest_can_delete_cart_item(self):
         add_response = self.client.post(
             "/api/cart/items/",
@@ -279,7 +280,7 @@ class CartViewTests(TestCase):
             2,
         )
 
-#--------
+    # --------
 
     def test_guest_can_clear_cart(self):
         first_response = self.client.post(

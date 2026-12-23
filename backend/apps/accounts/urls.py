@@ -48,4 +48,3 @@ urlpatterns = [
         name="customer-address-detail",
     ),
 ]
-

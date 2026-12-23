@@ -96,33 +96,3 @@ class OrderStatusServiceTests(TestCase):
 
         with self.assertRaises(ValueError):
             change_order_status(order, OrderStatus.CONFIRMED)
-def change_order_status(order, new_status):
-    allowed_transitions = {
-        OrderStatus.NEW: {
-            OrderStatus.CONFIRMED,
-            OrderStatus.CANCELLED,
-        },
-        OrderStatus.CONFIRMED: {
-            OrderStatus.PROCESSING,
-            OrderStatus.CANCELLED,
-        },
-        OrderStatus.PROCESSING: {
-            OrderStatus.COMPLETED,
-            OrderStatus.CANCELLED,
-        },
-        OrderStatus.COMPLETED: set(),
-        OrderStatus.CANCELLED: set(),
-    }
-
-    if new_status not in allowed_transitions.get(order.status, set()):
-        raise ValueError(
-            f"Invalid order status transition: "
-            f"{order.status} -> {new_status}"
-        )
-
-    order.status = new_status
-    order.save(update_fields=("status", "updated_at"))
-
-    return order
-
-    
