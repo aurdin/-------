@@ -5,13 +5,8 @@ from django.db import IntegrityError  # Импортируем исключен�
 from django.test import TestCase  # Импортируем класс TestCase (тестовая сущность)
 
 from apps.cart.models import Cart, CartItem  # Импортируем модели Cart и CartItem
-from apps.catalog.models import (
-    Category,
-    CategoryGroup,
-    Group,
-    Product,
-    Type,
-)
+from apps.catalog.models import Product
+from apps.directory.common.models import Category, Group, Type
 
 
 User = get_user_model()
@@ -26,24 +21,19 @@ class CartModelTests(TestCase):
         )
 
         cls.category = Category.objects.create(
-            name="Test category",
+            cat_name="Test category",
         )
 
         cls.group = Group.objects.create(
-            name="Test group",
-        )
-
-        CategoryGroup.objects.create(
-            category=cls.category,
-            group=cls.group,
+            grp_name="Test group",
         )
 
         cls.type = Type.objects.create(
-            name="Test type",
+            typ_name="Test type",
         )
 
         cls.product = Product.objects.create(
-            article="CART-TEST-001",
+            prd_article="CART-TEST-001",
             category=cls.category,
             group=cls.group,
             type=cls.type,

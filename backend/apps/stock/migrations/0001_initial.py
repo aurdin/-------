@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('catalog', '0005_productdocumentation_productimage_assemblycomponent'),
+        ('catalog', '0026_assemblycomponent'),
     ]
 
     operations = [

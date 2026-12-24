@@ -4,26 +4,23 @@ from decimal import Decimal
 
 from apps.catalog.models import (
     AssemblyComponent,
-    Brand,
-    Category,
-    Group,
     Product,
-    Type,
 )
+from apps.directory.common.models import Brand, Category, Group, Type
 from apps.catalog.services.assembly import add_component
 
 
 class AssemblyDependencyTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.category = Category.objects.create(name="Test Category")
-        cls.group = Group.objects.create(name="Test Group")
-        cls.brand = Brand.objects.create(name="Test Brand")
-        cls.type = Type.objects.create(name="Test Type")
+        cls.category = Category.objects.create(cat_name="Test Category")
+        cls.group = Group.objects.create(grp_name="Test Group")
+        cls.brand = Brand.objects.create(brd_name="Test Brand")
+        cls.type = Type.objects.create(typ_name="Test Type")
 
     def create_product(self, article):
         return Product.objects.create(
-            article=article,
+            prd_article=article,
             category=self.category,
             group=self.group,
             brand=self.brand,

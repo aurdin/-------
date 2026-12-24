@@ -3,7 +3,14 @@ from decimal import Decimal
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.prices.models import Currency, Discount, ExchangeRate, Price, Prices
+from apps.prices.models import (
+    Currency,
+    Discount,
+    ExchangeRate,
+    OrderDiscountTier,
+    Price,
+    Prices,
+)
 
 
 def normalize_article(article):
@@ -97,6 +104,51 @@ def convert_amount(amount, rate):
     if hasattr(rate, "rate"):
         rate = rate.rate
     return (amount / rate).quantize(Decimal("0.01"))
+
+
+def calculate_order_volume_discount(*, subtotal, currency, exchange_rate, at=None):
+    """Calculate the best active order tier discount in the order currency.
+
+    Tier thresholds are stored in UAH, while order amounts are stored in the
+    selected currency. ExchangeRate.rate is UAH per one quote currency unit.
+    """
+    subtotal = Decimal(subtotal)
+    if subtotal <= 0:
+        return Decimal("0.00")
+
+    subtotal_uah = subtotal
+    if currency.code != "UAH":
+        if exchange_rate is None:
+            return Decimal("0.00")
+        subtotal_uah *= exchange_rate.rate
+
+    on_date = timezone.localdate(at)
+    tier = (
+        OrderDiscountTier.objects.filter(
+            schedule__status=True,
+            min_order_amount__lte=subtotal_uah,
+        )
+        .filter(
+            Q(max_order_amount__isnull=True)
+            | Q(max_order_amount__gt=subtotal_uah)
+        )
+        .filter(
+            Q(schedule__valid_from__isnull=True)
+            | Q(schedule__valid_from__lte=on_date)
+        )
+        .filter(
+            Q(schedule__valid_to__isnull=True)
+            | Q(schedule__valid_to__gte=on_date)
+        )
+        .order_by("-discount_percent", "min_order_amount", "pk")
+        .first()
+    )
+    if tier is None:
+        return Decimal("0.00")
+
+    return (subtotal * tier.discount_percent / Decimal("100")).quantize(
+        Decimal("0.01")
+    )
 
 
 def get_calculated_price_in_currency(product, currency, at=None):

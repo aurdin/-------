@@ -1,45 +1,39 @@
 from django.test import TestCase
 
-from apps.catalog.models import (
-    Brand,
-    Color,
-    Series,
-    SeriesColor,
-    Type,
-    TypeColor,
-)
+from apps.directory.common.models import Brand, Color, Series, Type
+from apps.directory.relations.models import SeriesProductColor as SeriesColor, TypeColor
 from apps.catalog.services.color_availability import ColorAvailabilityService
 
 
 class ColorAvailabilityServiceTests(TestCase):
     def setUp(self):
         self.type = Type.objects.create(
-            name="Розетка",
+            typ_name="Розетка",
         )
 
         self.brand = Brand.objects.create(
-            name="Legrand",
+            brd_name="Legrand",
         )
 
         self.series = Series.objects.create(
-            name="Valena",
+            ser_name="Valena",
             brand=self.brand,
         )
 
         self.white = Color.objects.create(
-            name="Белый",
+            clr_name="Белый",
         )
 
         self.gray = Color.objects.create(
-            name="Серый",
+            clr_name="Серый",
         )
 
         self.black = Color.objects.create(
-            name="Чёрный",
+            clr_name="Чёрный",
         )
 
         self.aluminium = Color.objects.create(
-            name="Алюминий",
+            clr_name="Алюминий",
         )
 
     def test_no_type_restrictions_allows_active_color(self):
@@ -195,8 +189,8 @@ class ColorAvailabilityServiceTests(TestCase):
         )
 
     def test_inactive_color_is_always_rejected(self):
-        self.white.status = False
-        self.white.save(update_fields=("status",))
+        self.white.clr_status = False
+        self.white.save(update_fields=("clr_status",))
 
         self.assertFalse(
             ColorAvailabilityService.is_allowed(
@@ -212,8 +206,8 @@ class ColorAvailabilityServiceTests(TestCase):
             color=self.white,
         )
 
-        self.white.status = False
-        self.white.save(update_fields=("status",))
+        self.white.clr_status = False
+        self.white.save(update_fields=("clr_status",))
 
         self.assertFalse(
             ColorAvailabilityService.is_allowed(
@@ -229,8 +223,8 @@ class ColorAvailabilityServiceTests(TestCase):
             color=self.white,
         )
 
-        self.white.status = False
-        self.white.save(update_fields=("status",))
+        self.white.clr_status = False
+        self.white.save(update_fields=("clr_status",))
 
         self.assertFalse(
             ColorAvailabilityService.is_allowed(

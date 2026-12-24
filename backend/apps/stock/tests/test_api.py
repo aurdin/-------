@@ -4,15 +4,15 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from apps.catalog.models import (
+from apps.catalog.models import Product
+from apps.directory.common.models import (
     Brand,
     Category,
     Execution,
     Group,
-    Model,
-    Product,
     Series,
     Type,
+    TypeModel,
 )
 from apps.stock.models import Stock, StockPolicy, Warehouse
 from apps.stock.services import StockService
@@ -22,44 +22,42 @@ class StockAPITestCase(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.category = Category.objects.create(
-            name="API категория",
+            cat_name="API категория",
         )
 
         cls.group = Group.objects.create(
-            name="API группа",
+            grp_name="API группа",
         )
 
         cls.brand = Brand.objects.create(
-            name="API бренд",
+            brd_name="API бренд",
         )
 
         cls.series = Series.objects.create(
             brand=cls.brand,
-            name="API серия",
+            ser_name="API серия",
         )
 
         cls.type = Type.objects.create(
-            name="API тип",
+            typ_name="API тип",
         )
 
-        cls.model = Model.objects.create(
-            type=cls.type,
-            name="API модель",
+        cls.model = TypeModel.objects.create(
+            mdl_name="API модель",
         )
 
         cls.execution = Execution.objects.create(
-            type=cls.type,
-            name="API исполнение",
+            exc_name="API исполнение",
         )
 
         cls.product = Product.objects.create(
-            article="API-001",
+            prd_article="API-001",
             category=cls.category,
             group=cls.group,
             brand=cls.brand,
             series=cls.series,
             type=cls.type,
-            model=cls.model,
+            type_model=cls.model,
             execution=cls.execution,
             sales_unit="шт",
         )

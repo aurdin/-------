@@ -81,7 +81,7 @@ class SeriesProductColor(models.Model):
         "common.Series",
         verbose_name=_("Series"),
         on_delete=models.PROTECT,
-        related_name="product_colors",
+        related_name="series_colors",
     )
 
     color = models.ForeignKey(
@@ -105,6 +105,37 @@ class SeriesProductColor(models.Model):
 
     def __str__(self):
         return f"{self.series} — {self.color}"
+
+
+class TypeColor(models.Model):
+    status = models.BooleanField(_("Status"), default=True)
+    type = models.ForeignKey(
+        "common.Type",
+        on_delete=models.PROTECT,
+        related_name="type_colors",
+        verbose_name=_("Type"),
+    )
+    color = models.ForeignKey(
+        "common.Color",
+        on_delete=models.PROTECT,
+        related_name="type_colors",
+        verbose_name=_("Color"),
+    )
+
+    class Meta:
+        db_table = "relations_type_color"
+        constraints = (
+            models.UniqueConstraint(
+                fields=("type", "color"),
+                name="unique_type_color",
+            ),
+        )
+        verbose_name = _("Type — color relationship")
+        verbose_name_plural = _("Type — color relationships")
+        db_table_comment = "Allowed colors for product types"
+
+    def __str__(self):
+        return f"{self.type} — {self.color}"
 
 
 # 4. Цвета рамок серии

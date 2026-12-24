@@ -46,6 +46,11 @@ def add_component(
     component_product,
     quantity,
 ):
+    validate_assembly_dependency(
+        assembly_product.pk,
+        component_product.pk,
+    )
+
     component = AssemblyComponent(
         assembly_product=assembly_product,
         component_product=component_product,

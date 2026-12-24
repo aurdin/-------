@@ -7,6 +7,7 @@ from .models import (
     GroupType,
     SeriesGroup,
     SeriesProductColor,
+    TypeColor,
     SeriesFrameColor,
     TypeModelGroup,
     ExecutionGroup,
@@ -43,6 +44,13 @@ class SeriesProductColorAdmin(admin.ModelAdmin):
 
     def get_model_perms(self, request):
         return {}
+
+
+@admin.register(TypeColor)
+class TypeColorAdmin(admin.ModelAdmin):
+    list_display = ("type", "color", "status")
+    list_filter = ("status", "type")
+    search_fields = ("type__typ_name", "color__clr_name")
 
 
 @admin.register(SeriesFrameColor)

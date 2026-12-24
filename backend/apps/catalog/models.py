@@ -693,9 +693,9 @@ class ProductCharacteristic(models.Model):
             self.value_type = self.characteristic.chr_value_type
             if self.unit_id is None:
                 self.unit = self.characteristic.chr_unit
+        self.full_clean()
         if not self.phr_code:
             self.phr_code = generate_code(type(self), "phr_code")
-        self.full_clean()
         super().save(*args, **kwargs)
         self.product.save(update_fields=self.product_generated_fields())
 
@@ -713,3 +713,48 @@ class ProductCharacteristic(models.Model):
             for field in ("name", "characteristics")
             for language in languages
         )
+
+
+class AssemblyComponent(models.Model):
+    assembly_product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="assembly_components",
+        verbose_name=_("Assembly product"),
+    )
+    component_product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        related_name="component_assemblies",
+        verbose_name=_("Component product"),
+    )
+    quantity = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        verbose_name=_("Quantity"),
+    )
+
+    class Meta:
+        db_table = "catalog_assembly_component"
+        constraints = (
+            models.UniqueConstraint(
+                fields=("assembly_product", "component_product"),
+                name="uq_assembly_component_product",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gt=0),
+                name="ck_assembly_component_quantity_positive",
+            ),
+        )
+
+    def clean(self):
+        super().clean()
+        if self.assembly_product_id and self.component_product_id:
+            if self.assembly_product_id == self.component_product_id:
+                raise ValidationError(
+                    {"component_product": "An assembly cannot contain itself."}
+                )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)

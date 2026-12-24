@@ -1,5 +1,6 @@
 from django.db.models import Q
 from rest_framework import generics
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from apps.catalog.models import (
@@ -25,12 +26,31 @@ from apps.catalog.serializers import (
 )
 
 
+class CatalogPagination(PageNumberPagination):
+    page_size = 24
+    page_size_query_param = "page_size"
+    max_page_size = 100
+
+    def get_paginated_response(self, data):
+        return Response(
+            {
+                "count": self.page.paginator.count,
+                "next": self.get_next_link(),
+                "previous": self.get_previous_link(),
+                "results": data,
+                "message": None if data else "Товары не найдены.",
+            }
+        )
+
+
 class ProductListView(generics.ListAPIView):
     serializer_class = ProductSerializer
+    pagination_class = CatalogPagination
 
     def get_queryset(self):
         queryset = (
             Product.objects.filter(status=True)
+            .order_by("pk")
             .select_related(
                 "category",
                 "group",
@@ -158,23 +178,9 @@ class ProductListView(generics.ListAPIView):
         return queryset
 
     def list(self, request, *args, **kwargs):
-        queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
-
-        if not serializer.data:
-            return Response(
-                {
-                    "results": [],
-                    "message": "Товары не найдены.",
-                }
-            )
-
-        return Response(
-            {
-                "results": serializer.data,
-                "message": None,
-            }
-        )
+        page = self.paginate_queryset(self.get_queryset())
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
 
 
 class ProductDetailView(generics.RetrieveAPIView):

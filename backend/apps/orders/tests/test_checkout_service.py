@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.test import TestCase
@@ -5,7 +6,12 @@ from django.utils import timezone
 
 from apps.cart.models import Cart, CartItem, CartStatus
 from apps.orders.models import Order, OrderStatus
-from apps.prices.models import Price, Discount
+from apps.prices.models import (
+    Discount,
+    OrderDiscountSchedule,
+    OrderDiscountTier,
+    Price,
+)
 
 from apps.orders.tests.factories import (
     create_currency,
@@ -44,6 +50,25 @@ class CheckoutServiceTests(TestCase):
             cart=self.cart,
             product=self.product,
             quantity=2,
+        )
+
+    def create_volume_tier(
+        self,
+        percent,
+        minimum=Decimal("0.00"),
+        maximum=None,
+        **schedule_fields,
+    ):
+        schedule = OrderDiscountSchedule.objects.create(
+            name="Test order discount",
+            status=schedule_fields.pop("status", True),
+            **schedule_fields,
+        )
+        return OrderDiscountTier.objects.create(
+            schedule=schedule,
+            min_order_amount=minimum,
+            max_order_amount=maximum,
+            discount_percent=percent,
         )
 
     def test_checkout_creates_order_and_items_and_clears_cart(self):
@@ -384,6 +409,7 @@ class CheckoutServiceTests(TestCase):
         self.assertEqual(second_item.total, Decimal("120.00"))
 
     def test_checkout_applies_order_discount_to_total(self):
+        self.create_volume_tier(Decimal("10.00"))
         from apps.orders.services import create_order_from_cart
 
         at = timezone.now()
@@ -401,7 +427,6 @@ class CheckoutServiceTests(TestCase):
             "delivery_postal_code": "49000",
             "delivery_address_line": "ул. Центральная, 1",
             "delivery_apartment": "10",
-            "order_discount": Decimal("20.00"),
         }
 
         order = create_order_from_cart(
@@ -433,7 +458,71 @@ class CheckoutServiceTests(TestCase):
             Decimal("180.00"),
         )
 
-    def test_checkout_applies_promotion_discount_to_total(self):
+    def test_checkout_uses_matching_tier_and_upper_bound_is_exclusive(self):
+        self.create_volume_tier(
+            Decimal("5.00"),
+            minimum=Decimal("0.00"),
+            maximum=Decimal("200.00"),
+        )
+        self.create_volume_tier(
+            Decimal("12.00"),
+            minimum=Decimal("200.00"),
+            maximum=Decimal("300.00"),
+        )
+        self.create_volume_tier(
+            Decimal("50.00"),
+            minimum=Decimal("0.00"),
+            maximum=Decimal("200.00"),
+        )
+
+        order = create_order_from_cart(
+            cart=self.cart,
+            customer=self.user,
+            currency=self.currency,
+            order_data={
+                "customer_name": "Иван Иванов",
+                "customer_phone": "+380501234567",
+                "delivery_first_name": "Иван",
+                "delivery_last_name": "Иванов",
+                "delivery_country": "Украина",
+                "delivery_city": "Днепр",
+                "delivery_address_line": "ул. Центральная, 1",
+            },
+            at=timezone.now(),
+        )
+
+        self.assertEqual(order.order_discount, Decimal("24.00"))
+        self.assertEqual(order.total, Decimal("176.00"))
+
+    def test_checkout_ignores_inactive_and_not_yet_active_schedules(self):
+        at = timezone.now()
+        self.create_volume_tier(Decimal("100.00"), status=False)
+        self.create_volume_tier(
+            Decimal("50.00"),
+            valid_from=timezone.localdate(at) + timedelta(days=1),
+        )
+
+        order = create_order_from_cart(
+            cart=self.cart,
+            customer=self.user,
+            currency=self.currency,
+            order_data={
+                "customer_name": "Иван Иванов",
+                "customer_phone": "+380501234567",
+                "delivery_first_name": "Иван",
+                "delivery_last_name": "Иванов",
+                "delivery_country": "Украина",
+                "delivery_city": "Днепр",
+                "delivery_address_line": "ул. Центральная, 1",
+            },
+            at=at,
+        )
+
+        self.assertEqual(order.order_discount, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("200.00"))
+
+    def test_checkout_ignores_client_promotion_discount(self):
+        self.create_volume_tier(Decimal("10.00"))
         from apps.orders.services import create_order_from_cart
 
         at = timezone.now()
@@ -451,7 +540,6 @@ class CheckoutServiceTests(TestCase):
             "delivery_postal_code": "49000",
             "delivery_address_line": "ул. Центральная, 1",
             "delivery_apartment": "10",
-            "order_discount": Decimal("20.00"),
             "promotion_discount": Decimal("10.00"),
         }
 
@@ -477,14 +565,14 @@ class CheckoutServiceTests(TestCase):
         )
         self.assertEqual(
             order.promotion_discount,
-            Decimal("10.00"),
+            Decimal("0.00"),
         )
         self.assertEqual(
             order.total,
-            Decimal("170.00"),
+            Decimal("180.00"),
         )
 
-    def test_checkout_rejects_discounts_exceeding_remaining_amount(self):
+    def test_checkout_ignores_client_discount_amounts(self):
         Discount.objects.create(
             product=self.product,
             type=Discount.DISCOUNT_TYPE_PERCENT,
@@ -493,26 +581,28 @@ class CheckoutServiceTests(TestCase):
             is_active=True,
         )
 
-        with self.assertRaises(ValueError):
-            create_order_from_cart(
-                cart=self.cart,
-                customer=self.user,
-                currency=self.currency,
-                order_data={
-                    "customer_name": "Иван Иванов",
-                    "customer_phone": "+380501234567",
-                    "delivery_first_name": "Иван",
-                    "delivery_last_name": "Иванов",
-                    "delivery_country": "Украина",
-                    "delivery_city": "Днепр",
-                    "delivery_address_line": "ул. Центральная, 1",
-                    "order_discount": Decimal("181.00"),
-                    "promotion_discount": Decimal("0.00"),
-                },
-                at=timezone.now(),
-            )
+        order = create_order_from_cart(
+            cart=self.cart,
+            customer=self.user,
+            currency=self.currency,
+            order_data={
+                "customer_name": "Иван Иванов",
+                "customer_phone": "+380501234567",
+                "delivery_first_name": "Иван",
+                "delivery_last_name": "Иванов",
+                "delivery_country": "Украина",
+                "delivery_city": "Днепр",
+                "delivery_address_line": "ул. Центральная, 1",
+                "order_discount": Decimal("181.00"),
+                "promotion_discount": Decimal("0.00"),
+            },
+            at=timezone.now(),
+        )
+        self.assertEqual(order.subtotal, Decimal("180.00"))
+        self.assertEqual(order.order_discount, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("180.00"))
 
-    def test_checkout_rejects_order_discounts_exceeding_remaining_amount(self):
+    def test_checkout_ignores_client_discount_even_when_product_is_discounted(self):
         from apps.prices.models import Discount
         from apps.orders.services import create_order_from_cart
 
@@ -542,11 +632,12 @@ class CheckoutServiceTests(TestCase):
             "promotion_discount": Decimal("0.00"),
         }
 
-        with self.assertRaises(ValueError):
-            create_order_from_cart(
-                cart=self.cart,
-                customer=self.user,
-                currency=self.currency,
-                order_data=order_data,
-                at=at,
-            )
+        order = create_order_from_cart(
+            cart=self.cart,
+            customer=self.user,
+            currency=self.currency,
+            order_data=order_data,
+            at=at,
+        )
+        self.assertEqual(order.order_discount, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("180.00"))

@@ -3,13 +3,8 @@ from django.test import TestCase
 
 from apps.cart.models import Cart, CartItem
 from apps.cart.serializers import CartItemSerializer, CartSerializer
-from apps.catalog.models import (
-    Category,
-    CategoryGroup,
-    Group,
-    Product,
-    Type,
-)
+from apps.catalog.models import Product
+from apps.directory.common.models import Category, Group, Type
 
 
 User = get_user_model()
@@ -24,24 +19,19 @@ class CartSerializerTests(TestCase):
         )
 
         category = Category.objects.create(
-            name="Serializer category",
+            cat_name="Serializer category",
         )
 
         group = Group.objects.create(
-            name="Serializer group",
-        )
-
-        CategoryGroup.objects.create(
-            category=category,
-            group=group,
+            grp_name="Serializer group",
         )
 
         product_type = Type.objects.create(
-            name="Serializer type",
+            typ_name="Serializer type",
         )
 
         cls.product = Product.objects.create(
-            article="SERIALIZER-TEST-001",
+            prd_article="SERIALIZER-TEST-001",
             category=category,
             group=group,
             type=product_type,

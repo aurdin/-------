@@ -2,15 +2,15 @@ from decimal import Decimal
 
 from django.test import TestCase
 
-from apps.catalog.models import (
+from apps.catalog.models import Product
+from apps.directory.common.models import (
     Brand,
     Category,
     Execution,
     Group,
-    Model,
-    Product,
     Series,
     Type,
+    TypeModel,
 )
 from apps.stock.models import Stock, StockPolicy, Warehouse
 
@@ -27,44 +27,42 @@ class StockServiceReserveTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.category = Category.objects.create(
-            name="Тестовая категория",
+            cat_name="Тестовая категория",
         )
 
         cls.group = Group.objects.create(
-            name="Тестовая группа",
+            grp_name="Тестовая группа",
         )
 
         cls.brand = Brand.objects.create(
-            name="Тестовый бренд",
+            brd_name="Тестовый бренд",
         )
 
         cls.series = Series.objects.create(
             brand=cls.brand,
-            name="Тестовая серия",
+            ser_name="Тестовая серия",
         )
 
         cls.type = Type.objects.create(
-            name="Тестовый тип",
+            typ_name="Тестовый тип",
         )
 
-        cls.model = Model.objects.create(
-            type=cls.type,
-            name="Тестовая модель",
+        cls.model = TypeModel.objects.create(
+            mdl_name="Тестовая модель",
         )
 
         cls.execution = Execution.objects.create(
-            type=cls.type,
-            name="Тестовое исполнение",
+            exc_name="Тестовое исполнение",
         )
 
         cls.product = Product.objects.create(
-            article="TEST-001",
+            prd_article="TEST-001",
             category=cls.category,
             group=cls.group,
             brand=cls.brand,
             series=cls.series,
             type=cls.type,
-            model=cls.model,
+            type_model=cls.model,
             execution=cls.execution,
             sales_unit="шт",
         )

@@ -11,11 +11,15 @@ const search = ref('')
 const selectedCategory = ref<number | undefined>(undefined)
 const selectedGroup = ref<number | undefined>(undefined)
 const selectedType = ref<number | undefined>(undefined)
+const pageSize = 24
+const totalPages = () => Math.max(1, Math.ceil(catalogStore.productsCount / pageSize))
 
-const loadProducts = async () => {
+const loadProducts = async (page = 1) => {
     const value = search.value.trim()
 
     await catalogStore.fetchProducts({
+        page,
+        page_size: pageSize,
         ...(value ? { search: value } : {}),
         ...(selectedCategory.value
             ? { category: selectedCategory.value }
@@ -58,7 +62,7 @@ onMounted(async () => {
         <section>
             <h2>Поиск и фильтры</h2>
 
-            <form @submit.prevent="loadProducts">
+            <form @submit.prevent="loadProducts()">
                 <div>
                     <label for="catalog-search">
                         Поиск
@@ -178,6 +182,18 @@ onMounted(async () => {
                     </button>
                 </article>
             </section>
+
+            <nav v-if="catalogStore.productsCount > pageSize" aria-label="Страницы каталога">
+                <button type="button" :disabled="catalogStore.loading || catalogStore.currentPage <= 1"
+                    @click="loadProducts(catalogStore.currentPage - 1)">
+                    Назад
+                </button>
+                <span>Страница {{ catalogStore.currentPage }} из {{ totalPages() }}</span>
+                <button type="button" :disabled="catalogStore.loading || catalogStore.currentPage >= totalPages()"
+                    @click="loadProducts(catalogStore.currentPage + 1)">
+                    Далее
+                </button>
+            </nav>
         </template>
 
         <p v-if="catalogStore.error">

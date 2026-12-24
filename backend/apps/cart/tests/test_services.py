@@ -8,13 +8,8 @@ from apps.cart.services import (
     merge_guest_cart_with_customer_cart,
     promote_guest_cart_to_customer,
 )
-from apps.catalog.models import (
-    Category,
-    CategoryGroup,
-    Group,
-    Product,
-    Type,
-)
+from apps.catalog.models import Product
+from apps.directory.common.models import Category, Group, Type
 
 
 User = get_user_model()
@@ -28,28 +23,23 @@ class CartServicesTests(TestCase):
         # --------------------------------------------------------------
 
         cls.category = Category.objects.create(
-            name="Тестовая категория",
+            cat_name="Тестовая категория",
         )
 
         cls.group = Group.objects.create(
-            name="Тестовая группа",
-        )
-
-        CategoryGroup.objects.create(
-            category=cls.category,
-            group=cls.group,
+            grp_name="Тестовая группа",
         )
 
         cls.type_1 = Type.objects.create(
-            name="Тестовый тип",
+            typ_name="Тестовый тип",
         )
 
         cls.type_2 = Type.objects.create(
-            name="Тестовый тип 2",
+            typ_name="Тестовый тип 2",
         )
 
         cls.product_1 = Product.objects.create(
-            article="TEST-CART-001",
+            prd_article="TEST-CART-001",
             category=cls.category,
             group=cls.group,
             type=cls.type_1,
@@ -57,7 +47,7 @@ class CartServicesTests(TestCase):
         )
 
         cls.product_2 = Product.objects.create(
-            article="TEST-CART-002",
+            prd_article="TEST-CART-002",
             category=cls.category,
             group=cls.group,
             type=cls.type_2,

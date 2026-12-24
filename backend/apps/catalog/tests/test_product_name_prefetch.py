@@ -70,11 +70,11 @@ class ProductNamePrefetchTests(SimpleTestCase):
 
         self.assertEqual(value, "230")
 
-    @patch.object(Product.objects, "bulk_update")
+    @patch("django.db.models.query.QuerySet.bulk_update")
     def test_name_refresh_prefetches_rule_components_and_characteristics(
         self, bulk_update
     ):
-        product = Product(prd_code="prd-000001")
+        product = Product(pk=1, prd_code="prd-000001")
         product.populate_generated_fields = Mock()
         queryset = Mock()
         selected = Mock()

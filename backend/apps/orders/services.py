@@ -8,6 +8,7 @@ from apps.catalog.services.product_name import ProductNameService
 from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.prices.services import (
     calculate_final_price,
+    calculate_order_volume_discount,
     convert_amount,
     get_calculated_price_in_currency,
     get_current_exchange_rate,
@@ -93,20 +94,15 @@ def create_order_from_cart(
             }
         )
 
-    order_discount = order_data.get(
-        "order_discount",
-        Decimal("0.00"),
+    # Checkout discounts are derived from active server-side volume tiers.
+    # The request payload is untrusted and cannot set monetary adjustments.
+    order_discount = calculate_order_volume_discount(
+        subtotal=subtotal,
+        currency=currency,
+        exchange_rate=exchange_rate,
+        at=at,
     )
-
-    promotion_discount = order_data.get(
-        "promotion_discount",
-        Decimal("0.00"),
-    )
-
-    remaining_amount = subtotal
-
-    if order_discount + promotion_discount > remaining_amount:
-        raise ValueError("Order discounts exceed the remaining order amount.")
+    promotion_discount = Decimal("0.00")
 
     total = (subtotal - order_discount - promotion_discount).quantize(Decimal("0.01"))
 

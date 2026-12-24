@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from rest_framework import serializers
 
 from apps.orders.models import Order, OrderItem, OrderStatus
@@ -7,22 +5,6 @@ from apps.orders.models import Order, OrderItem, OrderStatus
 
 class CheckoutSerializer(serializers.Serializer):
     currency = serializers.CharField(required=True)
-    order_discount = serializers.DecimalField(
-        required=False,
-        max_digits=12,
-        decimal_places=2,
-        min_value=Decimal("0.00"),
-        default=Decimal("0.00"),
-    )
-
-    promotion_discount = serializers.DecimalField(
-        required=False,
-        max_digits=12,
-        decimal_places=2,
-        min_value=Decimal("0.00"),
-        default=Decimal("0.00"),
-    )
-
     customer_name = serializers.CharField(required=True)
     customer_phone = serializers.CharField(required=True)
 
@@ -52,6 +34,21 @@ class CheckoutSerializer(serializers.Serializer):
         allow_blank=True,
         default="",
     )
+
+    def to_internal_value(self, data):
+        forbidden_fields = {
+            field
+            for field in ("order_discount", "promotion_discount")
+            if field in data
+        }
+        if forbidden_fields:
+            raise serializers.ValidationError(
+                {
+                    field: "This discount is calculated by the server."
+                    for field in sorted(forbidden_fields)
+                }
+            )
+        return super().to_internal_value(data)
 
 
 class OrderItemSerializer(serializers.ModelSerializer):

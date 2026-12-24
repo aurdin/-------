@@ -40,7 +40,10 @@ class StockService:
         low_stock_threshold: Decimal | None = None,
     ) -> Stock:
         if low_stock_threshold is None:
-            policy = StockPolicy.objects.get(id=1)
+            policy, _ = StockPolicy.objects.get_or_create(
+                pk=1,
+                defaults={"low_stock_threshold": Decimal("5.000")},
+            )
             low_stock_threshold = policy.low_stock_threshold
 
         if stock.is_discontinued:

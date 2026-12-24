@@ -10,6 +10,8 @@ import {
 
 interface CatalogState {
     products: Product[]
+    productsTotal: number
+    currentPage: number
     filters: CatalogFilters | null
     selectedProduct: Product | null
     loading: boolean
@@ -24,6 +26,8 @@ interface CatalogState {
 export const useCatalogStore = defineStore('catalog', {
     state: (): CatalogState => ({
         products: [],
+        productsTotal: 0,
+        currentPage: 1,
         filters: null,
         selectedProduct: null,
 
@@ -39,7 +43,7 @@ export const useCatalogStore = defineStore('catalog', {
     }),
 
     getters: {
-        productsCount: (state) => state.products.length,
+        productsCount: (state) => state.productsTotal,
 
         isEmpty: (state) => state.products.length === 0,
 
@@ -56,6 +60,8 @@ export const useCatalogStore = defineStore('catalog', {
                 const response = await getProducts(params)
 
                 this.products = response.results
+                this.productsTotal = response.count
+                this.currentPage = params?.page ?? 1
                 this.message = response.message
 
                 return this.products

@@ -16,7 +16,14 @@ from apps.orders.tests.factories import (
 from django.utils import timezone
 
 from apps.cart.models import Cart, CartItem, CartStatus
-from apps.prices.models import Currency, Discount, ExchangeRate, Price
+from apps.prices.models import (
+    Currency,
+    Discount,
+    ExchangeRate,
+    OrderDiscountSchedule,
+    OrderDiscountTier,
+    Price,
+)
 
 
 class OrderAPITest(TestCase):
@@ -52,6 +59,29 @@ class OrderAPITest(TestCase):
             category=cls.category,
             group=cls.group,
             type=cls.type,
+        )
+
+    def create_volume_tier(
+        self,
+        *,
+        percent,
+        minimum=Decimal("0.00"),
+        maximum=None,
+        valid_from=None,
+        valid_to=None,
+        status=True,
+    ):
+        schedule = OrderDiscountSchedule.objects.create(
+            name="Test order discount",
+            status=status,
+            valid_from=valid_from,
+            valid_to=valid_to,
+        )
+        return OrderDiscountTier.objects.create(
+            schedule=schedule,
+            min_order_amount=minimum,
+            max_order_amount=maximum,
+            discount_percent=percent,
         )
 
     def make_order(self, customer, number):
@@ -278,8 +308,6 @@ class OrderAPITest(TestCase):
             },
             format="json",
         )
-        print(response.data)
-
         self.assertEqual(response.status_code, 201)
 
         self.assertEqual(
@@ -371,8 +399,6 @@ class OrderAPITest(TestCase):
             format="json",
         )
 
-        print(response.data)
-
         self.assertEqual(response.status_code, 201)
 
         order = Order.objects.get()
@@ -426,8 +452,6 @@ class OrderAPITest(TestCase):
             format="json",
         )
 
-        print(response.data)
-
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.data,
@@ -440,8 +464,7 @@ class OrderAPITest(TestCase):
             ).exists()
         )
 
-    def test_checkout_rejects_excessive_discounts(self):
-        """Checkout отклоняет скидки, превышающие остаток заказа."""
+    def test_checkout_rejects_client_supplied_discounts(self):
         Price.objects.create(
             product=self.product,
             currency=self.currency,
@@ -490,13 +513,8 @@ class OrderAPITest(TestCase):
             format="json",
         )
 
-        print(response.data)
-
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            response.data,
-            {"detail": ("Order discounts exceed the remaining order amount.")},
-        )
+        self.assertIn("order_discount", response.data)
 
         self.assertFalse(
             Order.objects.filter(
@@ -505,7 +523,8 @@ class OrderAPITest(TestCase):
         )
 
     def test_checkout_applies_order_discount(self):
-        """Checkout применяет допустимую скидку заказа."""
+        """Checkout calculates the order discount using an active tier."""
+        self.create_volume_tier(percent=Decimal("10.00"))
         Price.objects.create(
             product=self.product,
             currency=self.currency,
@@ -540,13 +559,9 @@ class OrderAPITest(TestCase):
                 "delivery_country": "Украина",
                 "delivery_city": "Днепр",
                 "delivery_address_line": "ул. Тестовая, 1",
-                "order_discount": "20.00",
-                "promotion_discount": "0.00",
             },
             format="json",
         )
-
-        print(response.data)
 
         self.assertEqual(response.status_code, 201)
 
@@ -575,8 +590,8 @@ class OrderAPITest(TestCase):
             Decimal("180.00"),
         )
 
-    def test_checkout_applies_promotion_discount(self):
-        """Checkout применяет допустимую скидку по акции."""
+    def test_checkout_rejects_client_supplied_discounts(self):
+        """Checkout rejects a client supplied order or promotion discount."""
         Price.objects.create(
             product=self.product,
             currency=self.currency,
@@ -617,37 +632,14 @@ class OrderAPITest(TestCase):
             format="json",
         )
 
-        print(response.data)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("order_discount", response.data)
+        self.assertIn("promotion_discount", response.data)
+        self.assertFalse(Order.objects.filter(customer=self.user).exists())
 
-        self.assertEqual(response.status_code, 201)
-
-        order = Order.objects.get(
-            customer=self.user,
-        )
-
-        self.assertEqual(
-            order.subtotal,
-            Decimal("200.00"),
-        )
-        self.assertEqual(
-            order.product_discount_total,
-            Decimal("0.00"),
-        )
-        self.assertEqual(
-            order.order_discount,
-            Decimal("20.00"),
-        )
-        self.assertEqual(
-            order.promotion_discount,
-            Decimal("10.00"),
-        )
-        self.assertEqual(
-            order.total,
-            Decimal("170.00"),
-        )
-
-    def test_checkout_allows_discounts_equal_to_remaining_amount(self):
-        """Checkout допускает скидки, полностью обнуляющие сумму заказа."""
+    def test_checkout_allows_full_server_calculated_volume_discount(self):
+        """A matching 100 percent server tier can discount the full subtotal."""
+        self.create_volume_tier(percent=Decimal("100.00"))
         Price.objects.create(
             product=self.product,
             currency=self.currency,
@@ -682,13 +674,9 @@ class OrderAPITest(TestCase):
                 "delivery_country": "Украина",
                 "delivery_city": "Днепр",
                 "delivery_address_line": "ул. Тестовая, 1",
-                "order_discount": "150.00",
-                "promotion_discount": "50.00",
             },
             format="json",
         )
-
-        print(response.data)
 
         self.assertEqual(
             response.status_code,
@@ -709,11 +697,11 @@ class OrderAPITest(TestCase):
         )
         self.assertEqual(
             order.order_discount,
-            Decimal("150.00"),
+            Decimal("200.00"),
         )
         self.assertEqual(
             order.promotion_discount,
-            Decimal("50.00"),
+            Decimal("0.00"),
         )
         self.assertEqual(
             order.total,
@@ -761,8 +749,6 @@ class OrderAPITest(TestCase):
             },
             format="json",
         )
-
-        print(response.data)
 
         self.assertEqual(
             response.status_code,
@@ -819,8 +805,6 @@ class OrderAPITest(TestCase):
             },
             format="json",
         )
-
-        print(response.data)
 
         self.assertEqual(
             response.status_code,
@@ -891,8 +875,6 @@ class OrderAPITest(TestCase):
             },
             format="json",
         )
-
-        print(response.data)
 
         self.assertEqual(
             response.status_code,
@@ -1077,8 +1059,9 @@ class OrderAPITest(TestCase):
         self.assertEqual(item.discount, Decimal("0.25"))
         self.assertEqual(item.total, Decimal("4.50"))
 
-    def test_checkout_applies_order_and_promotion_discounts_in_selected_currency(self):
-        """Checkout применяет скидки заказа и акции в выбранной валюте."""
+    def test_checkout_applies_volume_discount_in_selected_currency(self):
+        """Order thresholds are UAH while the discount uses order currency."""
+        self.create_volume_tier(percent=Decimal("20.00"))
         usd = Currency.objects.create(
             code="USD",
             name="US Dollar",
@@ -1122,8 +1105,6 @@ class OrderAPITest(TestCase):
             "/api/checkout/",
             {
                 "currency": "USD",
-                "order_discount": "1.00",
-                "promotion_discount": "0.50",
                 "customer_name": "Иван Иванов",
                 "customer_phone": "+380501234567",
                 "delivery_first_name": "Иван",
@@ -1149,15 +1130,16 @@ class OrderAPITest(TestCase):
             Decimal("0.00"),
         )
         self.assertEqual(order.order_discount, Decimal("1.00"))
-        self.assertEqual(order.promotion_discount, Decimal("0.50"))
-        self.assertEqual(order.total, Decimal("3.50"))
+        self.assertEqual(order.promotion_discount, Decimal("0.00"))
+        self.assertEqual(order.total, Decimal("4.00"))
 
         self.assertEqual(item.unit_price, Decimal("2.50"))
         self.assertEqual(item.discount, Decimal("0.00"))
         self.assertEqual(item.total, Decimal("5.00"))
 
-    def test_checkout_allows_discounts_equal_to_usd_order_amount(self):
-        """Checkout допускает скидки, полностью покрывающие USD-сумму заказа."""
+    def test_checkout_allows_full_volume_discount_in_usd(self):
+        """A 100 percent UAH tier discounts a foreign currency order fully."""
+        self.create_volume_tier(percent=Decimal("100.00"))
         usd = Currency.objects.create(
             code="USD",
             name="US Dollar",
@@ -1201,8 +1183,6 @@ class OrderAPITest(TestCase):
             "/api/checkout/",
             {
                 "currency": "USD",
-                "order_discount": "3.00",
-                "promotion_discount": "2.00",
                 "customer_name": "Иван Иванов",
                 "customer_phone": "+380501234567",
                 "delivery_first_name": "Иван",
@@ -1222,12 +1202,11 @@ class OrderAPITest(TestCase):
         self.assertEqual(order.exchange_rate, Decimal("40.00000000"))
         self.assertEqual(order.subtotal, Decimal("5.00"))
         self.assertEqual(order.product_discount_total, Decimal("0.00"))
-        self.assertEqual(order.order_discount, Decimal("3.00"))
-        self.assertEqual(order.promotion_discount, Decimal("2.00"))
+        self.assertEqual(order.order_discount, Decimal("5.00"))
+        self.assertEqual(order.promotion_discount, Decimal("0.00"))
         self.assertEqual(order.total, Decimal("0.00"))
 
-    def test_checkout_rejects_excessive_usd_discounts(self):
-        """Checkout отклоняет скидки, превышающие USD-сумму заказа."""
+    def test_checkout_rejects_client_supplied_usd_discounts(self):
         usd = Currency.objects.create(
             code="USD",
             name="US Dollar",
@@ -1285,11 +1264,7 @@ class OrderAPITest(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(
-            response.data,
-            {
-                "detail": "Order discounts exceed the remaining order amount.",
-            },
-        )
+        self.assertIn("order_discount", response.data)
+        self.assertIn("promotion_discount", response.data)
 
         self.assertFalse(Order.objects.filter(customer=self.user).exists())

@@ -2,53 +2,47 @@ from django.db import IntegrityError
 from django.test import TestCase
 
 from apps.catalog.models import (
-    Brand,
-    Category,
-    Color,
-    Group,
     Product,
-    Series,
-    SeriesColor,
-    Type,
-    TypeColor,
 )
+from apps.directory.common.models import Brand, Category, Color, Group, Series, Type
+from apps.directory.relations.models import SeriesProductColor as SeriesColor, TypeColor
 
 
 class ColorModelTests(TestCase):
     def setUp(self):
         self.category = Category.objects.create(
-            name="Для дома",
+            cat_name="Для дома",
         )
 
         self.group = Group.objects.create(
-            name="Розетки",
+            grp_name="Розетки",
         )
 
         self.brand = Brand.objects.create(
-            name="Legrand",
+            brd_name="Legrand",
         )
 
         self.series = Series.objects.create(
-            name="Valena",
+            ser_name="Valena",
             brand=self.brand,
         )
 
         self.type = Type.objects.create(
-            name="Розетка",
+            typ_name="Розетка",
         )
 
         self.color = Color.objects.create(
-            name="Белый",
+            clr_name="Белый",
         )
 
     def test_color_can_be_created(self):
-        self.assertEqual(self.color.name, "Белый")
-        self.assertTrue(self.color.status)
+        self.assertEqual(self.color.clr_name, "Белый")
+        self.assertTrue(self.color.clr_status)
 
     def test_color_name_must_be_unique(self):
         with self.assertRaises(IntegrityError):
             Color.objects.create(
-                name="Белый",
+                clr_name="Белый",
             )
 
     def test_type_color_can_be_created(self):
@@ -97,7 +91,7 @@ class ColorModelTests(TestCase):
 
     def test_product_can_reference_color(self):
         product = Product.objects.create(
-            article="TEST-COLOR-001",
+            prd_article="TEST-COLOR-001",
             category=self.category,
             group=self.group,
             brand=self.brand,
@@ -111,7 +105,7 @@ class ColorModelTests(TestCase):
 
     def test_product_can_exist_without_color(self):
         product = Product.objects.create(
-            article="TEST-COLOR-002",
+            prd_article="TEST-COLOR-002",
             category=self.category,
             group=self.group,
             brand=self.brand,
@@ -124,7 +118,7 @@ class ColorModelTests(TestCase):
 
     def test_color_cannot_be_deleted_if_used_by_product(self):
         Product.objects.create(
-            article="TEST-COLOR-003",
+            prd_article="TEST-COLOR-003",
             category=self.category,
             group=self.group,
             brand=self.brand,

@@ -54,6 +54,9 @@ export interface Product {
 export interface ProductListResponse {
     results: Product[]
     message: string | null
+    count: number
+    next: string | null
+    previous: string | null
 }
 
 export interface CatalogFilterItem {
@@ -86,6 +89,8 @@ export interface CatalogFilters {
 }
 
 export interface ProductListParams {
+    page?: number
+    page_size?: number
     search?: string
     category?: number
     group?: number

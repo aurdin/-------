@@ -1,45 +1,39 @@
 from django.test import TestCase
 from apps.catalog.services.color_availability import ColorAvailabilityService
 
-from apps.catalog.models import (
-    Color,
-    Series,
-    SeriesColor,
-    Type,
-    TypeColor,
-    Brand,
-)
+from apps.directory.common.models import Brand, Color, Series, Type
+from apps.directory.relations.models import SeriesProductColor as SeriesColor, TypeColor
 
 
 class ColorRulesTests(TestCase):
     def setUp(self):
         self.type = Type.objects.create(
-            name="Розетка",
+            typ_name="Розетка",
         )
 
         self.brand = Brand.objects.create(
-            name="Legrand",
+            brd_name="Legrand",
         )
 
         self.series = Series.objects.create(
-            name="Valena",
+            ser_name="Valena",
             brand=self.brand,
         )
 
         self.white = Color.objects.create(
-            name="Белый",
+            clr_name="Белый",
         )
 
         self.gray = Color.objects.create(
-            name="Серый",
+            clr_name="Серый",
         )
 
         self.black = Color.objects.create(
-            name="Чёрный",
+            clr_name="Чёрный",
         )
 
         self.aluminium = Color.objects.create(
-            name="Алюминий",
+            clr_name="Алюминий",
         )
 
         TypeColor.objects.create(
@@ -83,7 +77,7 @@ class ColorRulesTests(TestCase):
 
     def test_color_allowed_when_present_only_in_type_without_series_restriction(self):
         series = Series.objects.create(
-            name="Unrestricted Series",
+            ser_name="Unrestricted Series",
             brand=self.brand,
         )
 
@@ -97,7 +91,7 @@ class ColorRulesTests(TestCase):
 
     def test_color_allowed_when_present_only_in_series_without_type_restriction(self):
         unrestricted_type = Type.objects.create(
-            name="Вилка",
+            typ_name="Вилка",
         )
 
         self.assertTrue(
@@ -110,11 +104,11 @@ class ColorRulesTests(TestCase):
 
     def test_color_allowed_when_type_and_series_have_no_restrictions(self):
         unrestricted_type = Type.objects.create(
-            name="Выключатель",
+            typ_name="Выключатель",
         )
 
         unrestricted_series = Series.objects.create(
-            name="Unrestricted",
+            ser_name="Unrestricted",
             brand=self.brand,
         )
 
@@ -166,15 +160,15 @@ class ColorRulesTests(TestCase):
 
         self.assertFalse(
             self.is_color_allowed(
-                Type.objects.create(name="Новый тип"),
+                Type.objects.create(typ_name="Новый тип"),
                 self.series,
                 self.aluminium,
             )
         )
 
     def test_inactive_color_is_not_allowed(self):
-        self.black.status = False
-        self.black.save(update_fields=("status",))
+        self.black.clr_status = False
+        self.black.save(update_fields=("clr_status",))
 
         self.assertFalse(
             self.is_color_allowed(

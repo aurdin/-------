@@ -1,8 +1,10 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from apps.catalog.models import Category, Group, Product, Type
+from apps.catalog.models import Product
+from apps.directory.common.models import Category, Group, Type
 from apps.cart.models import Cart, CartItem, CartStatus
 
 
@@ -11,6 +13,8 @@ User = get_user_model()
 
 class CartAuthenticationIntegrationTests(APITestCase):
     def setUp(self):
+        # Keep the login throttle independent from requests made by other tests.
+        cache.clear()
         self.user = User.objects.create_user(
             username="testuser",
             email="test@example.com",
@@ -18,19 +22,19 @@ class CartAuthenticationIntegrationTests(APITestCase):
         )
 
         self.category = Category.objects.create(
-            name="Test Category",
+            cat_name="Test Category",
         )
 
         self.group = Group.objects.create(
-            name="Test Group",
+            grp_name="Test Group",
         )
 
         self.type = Type.objects.create(
-            name="Test Type",
+            typ_name="Test Type",
         )
 
         self.product_a = Product.objects.create(
-            article="AUTH-TEST-001",
+            prd_article="AUTH-TEST-001",
             category=self.category,
             group=self.group,
             type=self.type,
@@ -38,7 +42,7 @@ class CartAuthenticationIntegrationTests(APITestCase):
         )
 
         self.product_b = Product.objects.create(
-            article="AUTH-TEST-002",
+            prd_article="AUTH-TEST-002",
             category=self.category,
             group=self.group,
             type=self.type,

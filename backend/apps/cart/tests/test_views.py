@@ -3,7 +3,8 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from apps.cart.models import Cart, CartItem, CartStatus
-from apps.catalog.models import Category, CategoryGroup, Group, Product, Type
+from apps.catalog.models import Product
+from apps.directory.common.models import Category, Group, Type
 
 
 class CartViewTests(TestCase):
@@ -16,24 +17,19 @@ class CartViewTests(TestCase):
         )
 
         self.category = Category.objects.create(
-            name="Test category",
+            cat_name="Test category",
         )
 
         self.group = Group.objects.create(
-            name="Test group",
-        )
-
-        CategoryGroup.objects.create(
-            category=self.category,
-            group=self.group,
+            grp_name="Test group",
         )
 
         self.type = Type.objects.create(
-            name="Test type",
+            typ_name="Test type",
         )
 
         self.product = Product.objects.create(
-            article="TEST-CART-001",
+            prd_article="TEST-CART-001",
             category=self.category,
             group=self.group,
             type=self.type,

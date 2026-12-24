@@ -24,7 +24,7 @@ class ColorAvailabilityService:
         - при наличии обоих ограничений действует пересечение.
         """
 
-        if not color.status:
+        if not color.clr_status:
             return False
 
         type_colors = ColorAvailabilityService._get_type_colors(product_type)
@@ -49,7 +49,7 @@ class ColorAvailabilityService:
         """
         queryset = product_type.type_colors.filter(
             status=True,
-            color__status=True,
+            color__clr_status=True,
         ).values_list("color_id", flat=True)
 
         color_ids = set(queryset)
@@ -65,7 +65,7 @@ class ColorAvailabilityService:
         """
         queryset = series.series_colors.filter(
             status=True,
-            color__status=True,
+            color__clr_status=True,
         ).values_list("color_id", flat=True)
 
         color_ids = set(queryset)
