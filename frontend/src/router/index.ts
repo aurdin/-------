@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import ShopLayout from '../layouts/ShopLayout.vue'
 import CatalogPage from '../views/CatalogPage.vue'
+import HomePage from '../views/HomePage.vue'
 import ProductPage from '../views/ProductPage.vue'
 
 const router = createRouter({
@@ -8,20 +10,24 @@ const router = createRouter({
     routes: [
         {
             path: '/',
-            name: 'home',
-            component: {
-                template: '<main><h1>SmEl</h1><p>Smart Electric — frontend</p></main>',
-            },
-        },
-        {
-            path: '/catalog',
-            name: 'catalog',
-            component: CatalogPage,
-        },
-        {
-            path: '/catalog/products/:id',
-            name: 'product',
-            component: ProductPage,
+            component: ShopLayout,
+            children: [
+                {
+                    path: '',
+                    name: 'home',
+                    component: HomePage,
+                },
+                {
+                    path: 'catalog',
+                    name: 'catalog',
+                    component: CatalogPage,
+                },
+                {
+                    path: 'catalog/products/:business_code',
+                    name: 'product',
+                    component: ProductPage,
+                },
+            ],
         },
     ],
 })

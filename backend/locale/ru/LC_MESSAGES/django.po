@@ -20,9 +20,13 @@ msgstr ""
 msgid "Catalog"
 msgstr "Каталог"
 
+#: apps/stock/apps.py:8
+msgid "Stock"
+msgstr "Склад"
+
 #: directory/common/apps.py:9
-msgid "Common"
-msgstr "Справочники"
+msgid "Properties"
+msgstr "Свойства"
 
 #: directory/common/models.py:39
 msgid "Category"
@@ -147,6 +151,12 @@ msgstr "Цвет рамки серии"
 
 msgid "Series — frame color relationships"
 msgstr "Цвета рамок серии"
+
+msgid "Type — color relationship"
+msgstr "Связь типа с цветом"
+
+msgid "Type — color relationships"
+msgstr "Связи типов и цветов"
 
 msgid "Model — type relationship"
 msgstr "Связь модели с типом"

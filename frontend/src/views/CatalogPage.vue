@@ -2,10 +2,12 @@
 import { onMounted, ref } from 'vue'
 import { useCartStore } from '../stores/cart'
 import { useCatalogStore } from '../stores/catalog'
+import { usePricesStore } from '../stores/prices'
 import { RouterLink } from 'vue-router'
 
 const catalogStore = useCatalogStore()
 const cartStore = useCartStore()
+const pricesStore = usePricesStore()
 
 const search = ref('')
 const selectedCategory = ref<number | undefined>(undefined)
@@ -13,6 +15,28 @@ const selectedGroup = ref<number | undefined>(undefined)
 const selectedType = ref<number | undefined>(undefined)
 const pageSize = 24
 const totalPages = () => Math.max(1, Math.ceil(catalogStore.productsCount / pageSize))
+
+const productImage = (product: (typeof catalogStore.products)[number]) =>
+    product.images.find((image) => image.status && image.image)?.image ?? null
+
+const formatPrice = (article: string) => {
+    const price = pricesStore.currentPrices[article]
+
+    if (!price) {
+        return '—'
+    }
+
+    const amount = Number(price.amount)
+
+    if (!Number.isFinite(amount)) {
+        return '—'
+    }
+
+    return new Intl.NumberFormat('uk-UA', {
+        style: 'currency',
+        currency: 'UAH',
+    }).format(amount)
+}
 
 const loadProducts = async (page = 1) => {
     const value = search.value.trim()
@@ -31,6 +55,10 @@ const loadProducts = async (page = 1) => {
             ? { type: selectedType.value }
             : {}),
     })
+
+    await pricesStore.fetchCurrentPrices(
+        catalogStore.products.map((product) => product.article),
+    )
 }
 
 const addToCart = async (productId: number) => {
@@ -146,35 +174,23 @@ onMounted(async () => {
 
             <section v-if="!catalogStore.isEmpty">
                 <article v-for="product in catalogStore.products" :key="product.id">
-                    <h2>
-                        <RouterLink :to="`/catalog/products/${product.id}`">
+                    <RouterLink :to="`/catalog/products/${encodeURIComponent(product.prd_code)}`">
+                        <img v-if="productImage(product)" :src="productImage(product) ?? undefined"
+                            :alt="product.name">
+
+                        <h2>
                             {{ product.name }}
-                        </RouterLink>
-                    </h2>
+                        </h2>
+                    </RouterLink>
 
                     <p>
                         Артикул:
                         {{ product.article }}
                     </p>
 
-                    <p v-if="product.category">
-                        Категория:
-                        {{ product.category.name }}
-                    </p>
-
-                    <p v-if="product.group">
-                        Группа:
-                        {{ product.group.name }}
-                    </p>
-
-                    <p v-if="product.type">
-                        Тип:
-                        {{ product.type.name }}
-                    </p>
-
                     <p>
-                        Единица продажи:
-                        {{ product.sales_unit }}
+                        Цена:
+                        {{ formatPrice(product.article) }}
                     </p>
 
                     <button type="button" :disabled="cartStore.loading" @click="addToCart(product.id)">

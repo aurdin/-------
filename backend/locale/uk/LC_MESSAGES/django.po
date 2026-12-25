@@ -43,12 +43,18 @@ msgid "Catalog"
 msgstr "Каталог"
 
 
+#: apps/stock/apps.py:8
+
+msgid "Stock"
+
+msgstr "Склад"
+
 
 #: directory/common/apps.py:9
 
-msgid "Common"
+msgid "Properties"
 
-msgstr "Довідники"
+msgstr "Властивості"
 
 
 
@@ -297,6 +303,16 @@ msgstr "Колір рамки серії"
 msgid "Series — frame color relationships"
 
 msgstr "Кольори рамок серії"
+
+msgid "Type — color relationship"
+
+msgstr "Зв’язок типу з кольором"
+
+
+
+msgid "Type — color relationships"
+
+msgstr "Зв’язки типів і кольорів"
 
 
 

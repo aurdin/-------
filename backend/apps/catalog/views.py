@@ -210,6 +210,11 @@ class ProductDetailView(generics.RetrieveAPIView):
         )
 
 
+class ProductBusinessCodeDetailView(ProductDetailView):
+    lookup_field = "prd_code"
+    lookup_url_kwarg = "business_code"
+
+
 class CatalogFiltersView(generics.GenericAPIView):
     def get(self, request, *args, **kwargs):
         active_products = Product.objects.filter(status=True)

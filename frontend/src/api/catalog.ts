@@ -16,7 +16,7 @@ export interface ProductCharacteristic {
 
 export interface ProductImage {
     id: number
-    image: string
+    image: string | null
     status: boolean
 }
 
@@ -118,9 +118,9 @@ export const getProducts = async (
     return response.data
 }
 
-export const getProduct = async (id: number) => {
+export const getProduct = async (businessCode: string) => {
     const response = await apiClient.get<Product>(
-        `/products/${id}/`,
+        `/catalog/products/${encodeURIComponent(businessCode)}/`,
     )
 
     return response.data

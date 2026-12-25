@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useCartStore } from '../stores/cart'
 import { useCatalogStore } from '../stores/catalog'
@@ -8,17 +8,37 @@ const route = useRoute()
 const catalogStore = useCatalogStore()
 const cartStore = useCartStore()
 
-const productId = Number(route.params.id)
+const businessCode = computed(() => {
+    const value = route.params.business_code
+    return Array.isArray(value) ? value[0] ?? '' : value ?? ''
+})
 
 const addToCart = async () => {
+    const productId = catalogStore.selectedProduct?.id
+
+    if (productId === undefined || catalogStore.loadingProduct) {
+        return
+    }
+
     await cartStore.addItem({
         product_id: productId,
         quantity: 1,
     })
 }
 
-onMounted(async () => {
-    await catalogStore.fetchProduct(productId)
+watch(businessCode, async (value) => {
+    if (!value) {
+        catalogStore.clearSelectedProduct()
+        return
+    }
+
+    try {
+        await catalogStore.fetchProduct(value)
+    } catch {
+        // Ошибка уже сохранена в catalogStore для inline-отображения.
+    }
+}, {
+    immediate: true,
 })
 </script>
 
@@ -130,12 +150,13 @@ onMounted(async () => {
                 <h2>Изображения</h2>
 
                 <div>
-                    <img v-for="image in catalogStore.selectedProduct.images" :key="image.id" :src="image.image"
-                        :alt="catalogStore.selectedProduct.name">
+                    <template v-for="image in catalogStore.selectedProduct.images" :key="image.id">
+                        <img v-if="image.image" :src="image.image" :alt="catalogStore.selectedProduct.name">
+                    </template>
                 </div>
             </section>
 
-            <button type="button" :disabled="cartStore.loading" @click="addToCart">
+            <button type="button" :disabled="cartStore.loading || catalogStore.loadingProduct" @click="addToCart">
                 Добавить в корзину
             </button>
         </template>

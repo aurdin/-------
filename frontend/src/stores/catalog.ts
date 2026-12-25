@@ -14,6 +14,7 @@ interface CatalogState {
     currentPage: number
     filters: CatalogFilters | null
     selectedProduct: Product | null
+    productRequestSequence: number
     loading: boolean
     loadingProduct: boolean
     loadingFilters: boolean
@@ -30,6 +31,7 @@ export const useCatalogStore = defineStore('catalog', {
         currentPage: 1,
         filters: null,
         selectedProduct: null,
+        productRequestSequence: 0,
 
         loading: false,
         loadingProduct: false,
@@ -73,18 +75,29 @@ export const useCatalogStore = defineStore('catalog', {
             }
         },
 
-        async fetchProduct(id: number) {
+        async fetchProduct(businessCode: string) {
+            const requestSequence = ++this.productRequestSequence
             this.loadingProduct = true
             this.productError = null
+            this.selectedProduct = null
 
             try {
-                this.selectedProduct = await getProduct(id)
-                return this.selectedProduct
+                const product = await getProduct(businessCode)
+
+                if (requestSequence === this.productRequestSequence) {
+                    this.selectedProduct = product
+                }
+
+                return product
             } catch (error) {
-                this.productError = 'Не удалось загрузить товар.'
+                if (requestSequence === this.productRequestSequence) {
+                    this.productError = 'Не удалось загрузить товар.'
+                }
                 throw error
             } finally {
-                this.loadingProduct = false
+                if (requestSequence === this.productRequestSequence) {
+                    this.loadingProduct = false
+                }
             }
         },
 
@@ -104,7 +117,9 @@ export const useCatalogStore = defineStore('catalog', {
         },
 
         clearSelectedProduct() {
+            this.productRequestSequence += 1
             this.selectedProduct = null
+            this.loadingProduct = false
             this.productError = null
         },
 
