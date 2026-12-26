@@ -11,10 +11,17 @@
             "id": "715dbe8000edf6d5",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "Проектирование общей оболочки `ShopLayout.vue`.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
               "icon": "lucide-file",
-              "title": "Новая вкладка"
+              "title": "Проектирование общей оболочки `ShopLayout.vue`"
             }
           }
         ]
